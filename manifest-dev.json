@@ -1,0 +1,192 @@
+[
+  {
+    "guid": "b8a0b7ae-723f-42ca-aaea-dbbbc0bc9d75",
+    "name": "Collection Shuffle",
+    "overview": "Tirage quotidien de collections visibles sur l'accueil.",
+    "description": "Collections aléatoires pour Home Screen Sections.",
+    "owner": "floxiby",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionShuffle/1.0.0.0/CollectionShuffle-1.0.0-TEST.zip",
+        "checksum": "6eef8b2edc6694242082874807549620",
+        "timestamp": "2026-12-22T22:18:22Z",
+        "changelog": "Collection Shuffle 1.0.0.0 : archive validée pour ce canal."
+      }
+    ]
+  },
+  {
+    "guid": "aa2e0913-bf31-4d60-9301-7f38fe684cad",
+    "name": "Hover Preview",
+    "overview": "Movie, series, and episode previews on hover.",
+    "description": "Hover cards with metadata, local and remote trailers, and an administrator trailer audit.",
+    "owner": "floxiby",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/HoverPreview-Jellyfin/main/thumb.png",
+    "versions": [
+      {
+        "version": "1.2.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/HoverPreview/1.2.0.0/HoverPreview-1.2.0-TEST.zip",
+        "checksum": "8855dad126719bd3b1e41c9fbb6d3c59",
+        "timestamp": "2026-12-22T22:54:00Z",
+        "changelog": "Playback watchdog and alternative trailers; modern Dailymotion player, Rumble and PeerTube embeds. Local test release."
+      },
+      {
+        "version": "1.1.0.0",
+        "changelog": "Trailer audit, manual URLs, language ordering, per-item and global blocks. Known limitation: Dailymotion embeds can return HTTP 403 (Player ID required by Dailymotion).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/floxiby/HoverPreview-Jellyfin/releases/download/v1.1.0/HoverPreview-1.1.0.0.zip",
+        "checksum": "3d692dbaa2e1a881051e7f5d76eec0f2",
+        "timestamp": "2026-12-18T15:26:41.432439+00:00"
+      }
+    ]
+  },
+  {
+    "guid": "fdfdb2b7-ae3b-4c54-aa23-4163dc5ccb9b",
+    "name": "Library Quality",
+    "overview": "Library quality audit and metadata maintenance",
+    "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
+    "owner": "floxiby",
+    "category": "Maintenance",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/LibraryQuality-Jellyfin/main/thumb.png",
+    "versions": [
+      {
+        "version": "1.0.1.0",
+        "changelog": "Rename plugin assembly to Jellyfin.Plugin.LibraryQuality. Preserve GUID and backup paths. Copy legacy configuration XML before restarting Jellyfin.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/floxiby/LibraryQuality-Jellyfin/releases/download/v1.0.1/LibraryQuality-1.0.1.0.zip",
+        "checksum": "db567d57697eca32ebf9a9032a7ea443",
+        "timestamp": "2026-12-19T19:11:32.419564+00:00"
+      },
+      {
+        "version": "1.0.0.0",
+        "changelog": "Initial public release based on validated 0.6.0: unified quality audit, safe metadata maintenance, complete configuration export, and protected batch backups.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/floxiby/LibraryQuality-Jellyfin/releases/download/v1.0.0/LibraryQuality-1.0.0.0.zip",
+        "checksum": "47bb3a34c664f4f1f9b28ba8b60cf3b9",
+        "timestamp": "2026-12-18T15:55:11.296027+00:00"
+      }
+    ]
+  },
+  {
+    "guid": "5504e762-c80d-4c12-8afa-738f7bd4f9bd",
+    "name": "Media Support",
+    "overview": "Demandes de contenu et signalements pour Jellyfin",
+    "description": "Demandes, votes, recherche IMDb (OMDb) et TMDB simultanée, signalements de contenus et globaux, traitement et statistiques administrateur. Dépendances : Plugin Pages et JavaScript Injector.",
+    "owner": "floxiby",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/MediaSupport-Jellyfin/main/thumb.png",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/MediaSupport/1.0.0.0/MediaSupport-1.0.0-TEST.zip",
+        "checksum": "712d37e4cdce983e1aab9629d7948e6d",
+        "timestamp": "2026-12-22T21:56:03Z",
+        "changelog": "1.0.0 TEST : tâches planifiées, validation des disponibilités, récapitulatifs SMTP indépendants et affiches intégrées."
+      },
+      {
+        "version": "0.6.1.0",
+        "changelog": "0.6.1 : stabilisation du stockage, protection des écritures, analyses mutualisées et réduction des requêtes et événements redondants.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/floxiby/MediaSupport-Jellyfin/releases/download/v0.6.1/MediaSupport-0.6.1-TEST.zip",
+        "checksum": "b69929be8e5d89ef3f8a96d69bd8aa5b",
+        "timestamp": "2026-12-19T14:58:09.621660+00:00"
+      }
+    ]
+  },
+  {
+    "guid": "73e497d0-5362-4c43-9505-c63f1c1eaa02",
+    "name": "Studio Collections",
+    "overview": "Custom studio groups on your Jellyfin home screen",
+    "description": "Studio Collections brings custom studio groups as a Home Screen Sections section on your Jellyfin home screen. Combine multiple production studios into a single card, customize logos and hover videos with daily gradient colors, and browse movies and series using native Jellyfin navigation. Optional per-user counts, daily random ordering and hiding empty groups respect accessible library content. Administrators can reorder groups, import and export settings, and download a ZIP backup of saved configuration and local media. Developed by floxiby. Requires Home Screen Sections 3.0.4.0, JavaScript Injector and Jellyfin 12.4.",
+    "owner": "floxiby",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/StudioCollections-Jellyfin/main/thumb.png",
+    "versions": [
+      {
+        "version": "1.2.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/StudioCollections/1.2.0.0/StudioCollections-1.2.0-TEST.zip",
+        "checksum": "f099170437d6a8efe56ee76247da1801",
+        "timestamp": "2026-12-22T22:55:42Z",
+        "changelog": "TEST 1.2.0: manual integrity diagnostics for obsolete studio references and missing logos or videos."
+      },
+      {
+        "version": "1.1.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/StudioCollections/1.1.0.0/StudioCollections-1.1.0-TEST.zip",
+        "checksum": "1468c770732a13cfbefabf0a7cab4fa9",
+        "timestamp": "2026-12-19T14:15:37Z",
+        "changelog": "TEST 1.1.0: Home Screen Sections 3.0.4.0 is required; HSS controls placement and visibility. Studio cards, gradients, hover videos and daily rotation retained."
+      }
+    ]
+  },
+  {
+    "guid": "a41b1d87-ac5d-4c0b-a8c0-6a906c570a58",
+    "name": "Watch Control",
+    "overview": "Masquage et progression des médias",
+    "description": "Masquage personnel, retrait de Continuer à regarder et À suivre sans perte de progression, et informations de visionnage.",
+    "owner": "floxiby",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/WatchControl-Jellyfin/main/thumb.png",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "Première version stable : masquage personnel, retraits d’accueil persistants, progression, nettoyage automatique quotidien et API inter-plugins.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/floxiby/WatchControl-Jellyfin/releases/download/v1.0.0/WatchControl-1.0.0.zip",
+        "checksum": "38503301447afe691882366efb7194d2",
+        "timestamp": "2026-12-19T15:27:46.358440+00:00"
+      }
+    ]
+  },
+  {
+    "guid": "9a5099fc-ce6b-4ee1-9c4a-91628394b06b",
+    "name": "Watch Finder",
+    "overview": "Aléatoire, affinités et thèmes",
+    "description": "Tirage individuel et suggestions collectives avec affinités à partir de titres et thèmes TMDb.",
+    "owner": "floxiby",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchFinder.png",
+    "versions": [
+      {
+        "version": "1.1.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/1.1.0.0/WatchFinder-1.1.0-TEST.zip",
+        "checksum": "b4084e13a93dde496a0db742e571a06a",
+        "timestamp": "2026-12-23T09:08:43Z",
+        "changelog": "Affinités à partir d’un titre par participant, thèmes TMDb, index externe persistant et résolution par ID IMDb."
+      },
+      {
+        "version": "0.1.4.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/0.1.4.0/WatchFinder-0.1.4-TEST.zip",
+        "checksum": "927466fc1dc48cb06c7b6c3398a40d4e",
+        "timestamp": "2026-12-19T19:07:16Z",
+        "changelog": "Intégration des affinités Reco+ 1.8.0.0, moteur local de secours et diagnostic des connecteurs."
+      }
+    ]
+  },
+  {
+    "guid": "b3c37421-d61d-4c8f-b658-bc641948c59f",
+    "name": "Watching Wrapped",
+    "overview": "Mon année au Sanctuaire",
+    "description": "Bilans semestriels et annuels personnalisés, statistiques et histoires animées, récapitulatifs PNG et bilan collectif. Version de test. Développé par floxiby.",
+    "owner": "floxiby",
+    "category": "General",
+    "versions": [
+      {
+        "version": "0.1.10.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.10.0/WatchingWrapped-0.1.10-TEST.zip",
+        "checksum": "acc66ab848fc62be2a1f545443977adb",
+        "timestamp": "2026-12-21T21:14:43Z",
+        "changelog": "Watching Wrapped 0.1.10.0 : archive validée pour ce canal."
+      }
+    ]
+  }
+]

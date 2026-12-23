@@ -1,0 +1,42 @@
+[
+  {
+    "path": "packages/HoverPreview/1.2.0.0/HoverPreview-1.2.0-TEST.zip",
+    "size": 475449,
+    "sha256": "4b2aca7deb07bd7732512941d00b6cca150b4346a20abc59c0e95677b23af5d0"
+  },
+  {
+    "path": "packages/CollectionShuffle/1.0.0.0/CollectionShuffle-1.0.0-TEST.zip",
+    "size": 24870,
+    "sha256": "2bd377e86e46cf3d26d78fe5fee344e50c310737c771748b042f05ab60fb93ed"
+  },
+  {
+    "path": "packages/MediaSupport/1.0.0.0/MediaSupport-1.0.0-TEST.zip",
+    "size": 177824,
+    "sha256": "012767b8f615443ab86d3b25edb00d356dfdff98bdd848547d921b6034608816"
+  },
+  {
+    "path": "packages/StudioCollections/1.1.0.0/StudioCollections-1.1.0-TEST.zip",
+    "size": 56729,
+    "sha256": "e45032a25fa26933a62750c7fca54aa8bbc0ecac8c9d09a188cad0816af5f6bd"
+  },
+  {
+    "path": "packages/StudioCollections/1.2.0.0/StudioCollections-1.2.0-TEST.zip",
+    "size": 65374,
+    "sha256": "f9459db95d5289224fe9769d5896374d487d6111de2f3d6b7b7378480a82c3c5"
+  },
+  {
+    "path": "packages/WatchFinder/0.1.4.0/WatchFinder-0.1.4-TEST.zip",
+    "size": 64409,
+    "sha256": "2f687031175cc888c6dfa7d965b7ab640b64c8b9dab827d1edac0f17ce5380be"
+  },
+  {
+    "path": "packages/WatchFinder/1.1.0.0/WatchFinder-1.1.0-TEST.zip",
+    "size": 84466,
+    "sha256": "dade0cef495d993d16a36f1e2fe18ab099938fdd9d82073ae25def83c64c7913"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.10.0/WatchingWrapped-0.1.10-TEST.zip",
+    "size": 143206,
+    "sha256": "644fdbef16445f78032b94f65ab042bf8b3e490ac19cfdd46de23cf2e62eb00c"
+  }
+]
