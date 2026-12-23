@@ -1,0 +1,85 @@
+name: Publish Library Quality DEV
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/library-quality-dev.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jellyfin-dev-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: floxiby/LibraryQuality-Jellyfin
+          ref: '01fe2d98c0f5f581b76aade3378b90aafa261176'
+          path: .library-quality-source
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compile and test
+        working-directory: .library-quality-source
+        run: |
+          set -euo pipefail
+          dotnet restore TagCleaner.csproj
+          dotnet build TagCleaner.csproj -c Release --no-restore
+          dotnet run --project tests/Integration.csproj -c Release
+          node ui/build.cjs --check
+          npm ci
+          npm test
+      - name: Package and prepare DEV catalog
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, datetime, zipfile
+          from pathlib import Path
+          root = Path('.library-quality-source')
+          meta = json.loads((root / 'meta.json').read_text())
+          version = meta['version']
+          assert version == '1.1.0.0'
+          archive = Path('packages/LibraryQuality') / version / 'LibraryQuality-1.1.0-TEST.zip'
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+              for name in ['meta.json','icon.png','thumb.png','LICENSE','README.fr.md']:
+                  z.write(root / name, name)
+              z.write(root / 'bin/Release/net10.0/Jellyfin.Plugin.LibraryQuality.dll', 'Jellyfin.Plugin.LibraryQuality.dll')
+          data = archive.read_bytes()
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+          manifest = Path('manifest-dev.json')
+          catalog = json.loads(manifest.read_text())
+          entry = next(p for p in catalog if p['guid'] == meta['guid'])
+          entry['versions'] = [dict(version=version, changelog=meta['changelog'], targetAbi=meta['targetAbi'],
+             sourceUrl='https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/' + archive.as_posix(),
+             checksum=hashlib.md5(data).hexdigest(), timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat())] + [
+             v for v in entry['versions'] if v['version'] != version]
+          manifest.write_text(json.dumps(catalog, indent=2, ensure_ascii=False)+'\n')
+          checks = Path('checksums.json')
+          records = json.loads(checks.read_text())
+          records = [r for r in records if r['path'] != archive.as_posix()]
+          records.append(dict(path=archive.as_posix(),size=len(data),sha256=hashlib.sha256(data).hexdigest()))
+          checks.write_text(json.dumps(records, indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LibraryQuality-1.1.0-TEST
+          path: packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip
+      - name: Publish only DEV
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest-dev.json checksums.json packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish Library Quality 1.1.0 to DEV"
+          git push origin HEAD:main
