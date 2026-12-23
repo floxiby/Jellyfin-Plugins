@@ -54,6 +54,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/LibraryQuality-Jellyfin/main/thumb.png",
     "versions": [
       {
+        "version": "1.1.0.0",
+        "changelog": "Score qualité par bibliothèque, selon ses propres règles; analyse automatique en lecture seule au démarrage (désactivable).",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip",
+        "checksum": "bea8c5f83ad4dca9f17592c806fd273b",
+        "timestamp": "2026-12-23T12:25:39.849073+00:00"
+      },
+      {
         "version": "1.0.1.0",
         "changelog": "Rename plugin assembly to Jellyfin.Plugin.LibraryQuality. Preserve GUID and backup paths. Copy legacy configuration XML before restarting Jellyfin.",
         "targetAbi": "12.4.0.0",

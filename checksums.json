@@ -38,5 +38,10 @@
     "path": "packages/WatchingWrapped/0.1.10.0/WatchingWrapped-0.1.10-TEST.zip",
     "size": 143206,
     "sha256": "644fdbef16445f78032b94f65ab042bf8b3e490ac19cfdd46de23cf2e62eb00c"
+  },
+  {
+    "path": "packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip",
+    "size": 174592,
+    "sha256": "150b3dcc6e4ed29ff1c9cba1f9ad1ec84297e82022fc59a170fb5db699503f91"
   }
 ]
