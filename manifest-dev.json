@@ -116,6 +116,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/ServerBranding.png",
     "versions": [
       {
+        "version": "0.1.1.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.1.1.0/ServerBranding-0.1.1-TEST.zip",
+        "checksum": "9fbd3ca621ddb61be038bbe108d0c38e",
+        "timestamp": "2026-12-24T12:00:00Z",
+        "changelog": "0.1.1 TEST : logo du plugin Custom Logo, image de démarrage native de Jellyfin (Slogan), diagnostic des sources, titre masquable indépendamment du logo."
+      },
+      {
         "version": "0.1.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.1.0.0/ServerBranding-0.1.0-TEST.zip",
