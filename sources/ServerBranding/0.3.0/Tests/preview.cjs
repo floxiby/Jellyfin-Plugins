@@ -12,7 +12,7 @@ const path = require('node:path');
     const customCss = fs.readFileSync(process.argv[5], 'utf8');
     const leftCss = fs.readFileSync(process.argv[6], 'utf8');
     const standardCss = process.argv[7] ? fs.readFileSync(process.argv[7], 'utf8') : null;
-    const logo = 'url("data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'..','image.png')).toString('base64')+'")';
+    const logo = 'url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=")';
     // Synthetic wide banner only for testing fitting and dynamic CSS variable changes.
     const wideLogo = 'url("data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="100"><rect width="500" height="100" rx="10" fill="#805487"/><text x="250" y="64" font-family="sans-serif" font-size="40" fill="white" text-anchor="middle">CUSTOM LOGO</text></svg>').toString('base64')+'")';
     const browser = await chromium.launch({executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args:['--no-sandbox']});
@@ -60,7 +60,7 @@ const path = require('node:path');
     assert.equal(await before(), 'none');
     const heightWithout = (await card.boundingBox()).height;
     await page.evaluate(v=>document.documentElement.style.setProperty('--customlogo-image',v),logo);
-    assert((await before()).includes('data:image/png'));
+    assert((await before()).includes('data:image/png'), 'Logo computed content: '+String(await before()).slice(0,200)+' / background '+await card.evaluate(e=>getComputedStyle(e,'::before').backgroundImage.slice(0,200)));
     const heightWith = (await card.boundingBox()).height;
     assert(heightWith > heightWithout + 80 && heightWith < heightWithout + 120, 'Logo reserves only its actual row');
     assert.equal(await page.locator('#loginPage').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
