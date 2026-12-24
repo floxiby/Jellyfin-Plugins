@@ -1,0 +1,684 @@
+<div id="ServerBrandingPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <style>
+        #ServerBrandingPage .sb-wrap { max-width: 1350px; margin: 0 auto; padding-bottom: 2rem; }
+        #ServerBrandingPage .sb-card { padding: 1.15rem; margin: 1rem 0; border: 1px solid rgba(160,160,160,.28); border-radius: 12px; }
+        #ServerBrandingPage .sb-card h2 { font-size: 1.16rem; margin: 0 0 .85rem; }
+        #ServerBrandingPage .sb-status { padding: .8rem 1rem; border-radius: 8px; background: rgba(130,130,130,.14); margin: 1rem 0; }
+        #ServerBrandingPage .sb-status[data-kind="success"] { border-left: 4px solid #5DC3AC; }
+        #ServerBrandingPage .sb-status[data-kind="error"] { border-left: 4px solid #E67575; }
+        #ServerBrandingPage .sb-colors { display:grid; gap:1rem; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); }
+        #ServerBrandingPage .sb-color { display:flex; align-items:center; gap:.75rem; }
+        #ServerBrandingPage .sb-color input[type="color"] { width:3.3rem; height:2.6rem; padding:2px; background:transparent; border:1px solid #7d7a86; border-radius:6px; cursor:pointer; }
+        #ServerBrandingPage .sb-sample { background:var(--sb-sample-accent,#805487); color:var(--sb-sample-text,#fff); border:0; border-radius:8px; padding:.7rem; font-weight:600; text-align:center; }
+        #ServerBrandingPage .sb-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+        #ServerBrandingPage .sb-actions button { min-height:2.6rem; margin:0; }
+        #ServerBrandingPage .sb-help { font-size:.92em; opacity:.85; line-height:1.55; }
+        #ServerBrandingPage .sb-range { width:100%; box-sizing:border-box; accent-color:#805487; margin:.5rem 0 0; }
+        #ServerBrandingPage .sb-grid { display:grid; gap:1.15rem 1.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); margin-top:1rem; }
+        #ServerBrandingPage .sb-field { min-width:0; }
+        #ServerBrandingPage .sb-field label { display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; }
+        #ServerBrandingPage .sb-field output { font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600; }
+        #ServerBrandingPage .sb-field select { display:block; width:100%; box-sizing:border-box; padding:.65rem; border-radius:6px; margin-top:.5rem; color:inherit; background:#28282e; border:1px solid #7d7a86; }
+        #ServerBrandingPage .sb-field select option { color:#fff; background:#28282e; }
+        #ServerBrandingPage .sb-field select { color:#fff; }
+        #ServerBrandingPage .sb-range:disabled { opacity:.45; }
+        #ServerBrandingPage details { margin-top:1rem; }
+        #ServerBrandingPage summary { cursor:pointer; font-weight:600; }
+        #ServerBrandingPage li { margin:.4rem 0; }
+        #ServerBrandingPage .sb-image-panel { margin:.8rem 0 1rem; }
+        #ServerBrandingPage .sb-image-panel [hidden] { display:none !important; }
+        #ServerBrandingPage .sb-image-panel img { display:block; max-width:100%; max-height:150px; object-fit:contain; margin:.6rem 0; border-radius:6px; background:#25252d; }
+        #ServerBrandingPage .sb-image-panel input[type=url] { width:100%; box-sizing:border-box; padding:.7rem; margin:.4rem 0; color:inherit; background:transparent; border:1px solid #888; border-radius:6px; }
+        #ServerBrandingPage .sb-image-panel input[type=file] { max-width:100%; }
+        #ServerBrandingPage .sb-editor { display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); gap:1.15rem; align-items:start; }
+        #ServerBrandingPage .sb-editor.sb-wide { grid-template-columns:minmax(0,1fr); }
+        #ServerBrandingPage .sb-editor.sb-wide .sb-preview-card { position:static; grid-row:1; }
+        #ServerBrandingPage .sb-editor > * { min-width:0; }
+        #ServerBrandingPage .sb-preview-card { position:sticky; top:4rem; overflow:hidden; }
+        #ServerBrandingPage .sb-preview-toolbar { display:flex; flex-wrap:wrap; gap:.45rem; margin:.8rem 0; align-items:center; }
+        #ServerBrandingPage .sb-preview-toolbar button { min-height:2.4rem; padding:.45rem .7rem; }
+        #ServerBrandingPage .sb-preview-toolbar button[aria-pressed=true] { border:2px solid #5DC3AC; }
+        #ServerBrandingPage .sb-viewport { background:#15151d; border:1px solid rgba(160,160,160,.35); border-radius:12px; padding:.55rem; box-sizing:border-box; display:flex; align-items:center; justify-content:center; min-height:12rem; overflow:hidden; }
+        #ServerBrandingPage #sbPreviewScreen { position:relative; flex:none; overflow:hidden; border-radius:6px; background:#10101b; }
+        #ServerBrandingPage #sbPreviewFrame { display:block; position:absolute; top:0; left:0; border:0; transform-origin:top left; pointer-events:none; }
+        #ServerBrandingPage .sb-preview-card .sb-field { margin:.85rem 0; }
+        #ServerBrandingPage .sb-preview-card [hidden] { display:none !important; }
+        #ServerBrandingPage .sb-preview-caption { font-size:.86rem; opacity:.82; margin:.5rem 0; }
+        @media(max-width:1050px) {
+            #ServerBrandingPage .sb-editor { grid-template-columns:minmax(0,1fr); gap:0; }
+            #ServerBrandingPage .sb-preview-card { position:static; grid-row:1; }
+        }
+        @media(max-width:480px) { #ServerBrandingPage .sb-card { padding:.85rem; } }
+        
+    </style>
+    <div data-role="content" class="content-primary">
+        <div class="sb-wrap">
+            <h1>Server Branding</h1>
+            <p class="sb-help">Personnalisez la page de connexion web sans changer l’authentification.</p>
+            <div class="sb-status" id="sbState" role="status" aria-live="polite">Chargement…</div>
+            <form id="sbForm">
+                <fieldset id="sbSettings" disabled style="border:0;padding:0;margin:0;min-width:0">
+                    <div class="sb-editor">
+                    <div class="sb-controls">
+                    <section class="sb-card">
+                        <h2>Identité et accueil</h2>
+                        <div class="inputContainer">
+                            <input is="emby-input" id="sbTitle" type="text" label="Nom affiché sur la connexion" maxlength="80" required />
+                        </div>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbShowTitle"><span>Afficher le nom du serveur (désactiver si le logo contient déjà le nom)</span></label>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbShowWelcome"><span>Afficher le message de bienvenue</span></label>
+                        <div class="inputContainer">
+                            <input is="emby-input" id="sbWelcomeText" type="text" label="Message de bienvenue personnalisé" maxlength="120" placeholder="Laisser vide pour le texte natif de Jellyfin">
+                        </div>
+                        <div class="sb-field sb-image-panel" id="sbLogoPanel">
+                            <label for="sbLogoSource">Source du logo</label>
+                            <select id="sbLogoSource">
+                                <option value="plugin">Plugin Custom Logo</option>
+                                <option value="upload">Importer une image</option>
+                                <option value="cached">URL Web (copie locale)</option>
+                                <option value="direct">URL Web (chargement direct)</option>
+                                <option value="none">Aucune image</option>
+                            </select>
+                            <div id="sbLogoUploadPanel" hidden>
+                                <input id="sbLogoFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Importer une image">
+                                <button is="emby-button" type="button" class="raised" id="sbLogoRemoveUpload">Supprimer l’image importée</button>
+                            </div>
+                            <div id="sbLogoCachePanel" hidden>
+                                <label for="sbLogoWebUrl">URL HTTPS à copier</label>
+                                <input id="sbLogoWebUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbLogoFetch">Télécharger / actualiser</button>
+                                <button is="emby-button" type="button" class="raised" id="sbLogoRemoveCache">Supprimer la copie</button>
+                                <p class="sb-help">La copie est effectuée depuis le navigateur administrateur. Si le site bloque les téléchargements externes (CORS), importez le fichier manuellement.</p>
+                            </div>
+                            <div id="sbLogoDirectPanel" hidden>
+                                <label for="sbLogoDirectUrl">URL HTTPS de l’image</label>
+                                <input id="sbLogoDirectUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbLogoPreviewDirect">Vérifier l’image</button>
+                                <p class="sb-help">Le client charge l’image depuis ce site externe, qui peut voir son adresse IP. L’image peut être indisponible ou bloquée par le navigateur.</p>
+                            </div>
+                            <p id="sbLogoImageStatus" class="sb-help" role="status" aria-live="polite"></p>
+                            <img id="sbLogoImagePreview" alt="Aperçu de l’image sélectionnée" referrerpolicy="no-referrer" hidden>
+                        </div>
+                        <div class="sb-field">
+                            <label for="sbLogoHeight">Hauteur du logo <output id="sbLogoHeightText" for="sbLogoHeight">88 px</output></label>
+                            <input id="sbLogoHeight" class="sb-range" type="range" min="48" max="180" step="1" value="88">
+                        </div>
+                    </section>
+                    <section class="sb-card">
+                        <h2>Arrière-plan</h2>
+                        <div class="sb-field sb-image-panel" id="sbBackgroundPanel">
+                            <label for="sbBackgroundSource">Source de l’arrière-plan</label>
+                            <select id="sbBackgroundSource">
+                                <option value="native">Image native Jellyfin (Slogan)</option>
+                                <option value="upload">Importer une image</option>
+                                <option value="cached">URL Web (copie locale)</option>
+                                <option value="direct">URL Web (chargement direct)</option>
+                                <option value="none">Aucune image</option>
+                            </select>
+                            <div id="sbBackgroundUploadPanel" hidden>
+                                <input id="sbBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Importer une image">
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundRemoveUpload">Supprimer l’image importée</button>
+                            </div>
+                            <div id="sbBackgroundCachePanel" hidden>
+                                <label for="sbBackgroundWebUrl">URL HTTPS à copier</label>
+                                <input id="sbBackgroundWebUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundFetch">Télécharger / actualiser</button>
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundRemoveCache">Supprimer la copie</button>
+                                <p class="sb-help">La copie est effectuée depuis le navigateur administrateur. Si le site bloque les téléchargements externes (CORS), importez le fichier manuellement.</p>
+                            </div>
+                            <div id="sbBackgroundDirectPanel" hidden>
+                                <label for="sbBackgroundDirectUrl">URL HTTPS de l’image</label>
+                                <input id="sbBackgroundDirectUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundPreviewDirect">Vérifier l’image</button>
+                                <p class="sb-help">Le client charge l’image depuis ce site externe, qui peut voir son adresse IP. L’image peut être indisponible ou bloquée par le navigateur.</p>
+                            </div>
+                            <p id="sbBackgroundImageStatus" class="sb-help" role="status" aria-live="polite"></p>
+                            <img id="sbBackgroundImagePreview" alt="Aperçu de l’image sélectionnée" referrerpolicy="no-referrer" hidden>
+                        </div>
+                        <div class="sb-field">
+                            <label for="sbBackgroundColor">Couleur de fond (également utilisée en cas d’image indisponible)</label>
+                            <input type="color" id="sbBackgroundColor" value="#10101b">
+                        </div>
+                        <p class="sb-help" id="sbSources" role="status">Vérification des sources…</p>
+                        <div class="sb-grid">
+                            <div class="sb-field">
+                                <label for="sbBrightness">Luminosité <output id="sbBrightnessText" for="sbBrightness">100 %</output></label>
+                                <input id="sbBrightness" class="sb-range" type="range" min="30" max="130" step="1" value="100">
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbBlur">Flou <output id="sbBlurText" for="sbBlur">0 px</output></label>
+                                <input id="sbBlur" class="sb-range" type="range" min="0" max="20" step="1" value="0">
+                            </div>
+                        </div>
+                    </section>
+                    <section class="sb-card">
+                        <h2>Formulaire</h2>
+                        <div class="sb-grid">
+                            <div class="sb-field">
+                                <label for="sbAlignment">Position</label>
+                                <select id="sbAlignment">
+                                    <option value="left">Gauche</option>
+                                    <option value="center" selected>Centre</option>
+                                    <option value="right">Droite</option>
+                                </select>
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbWidth">Largeur maximale <output id="sbWidthText" for="sbWidth">430 px</output></label>
+                                <input id="sbWidth" class="sb-range" type="range" min="340" max="620" step="1" value="430">
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbRadius">Arrondi du cadre <output id="sbRadiusText" for="sbRadius">22 px</output></label>
+                                <input id="sbRadius" class="sb-range" type="range" min="0" max="40" step="1" value="22">
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbOpacity">Opacité du cadre <output id="sbOpacityText" for="sbOpacity">91 %</output></label>
+                                <input id="sbOpacity" class="sb-range" type="range" min="75" max="100" step="1" value="91">
+                            </div>
+                        </div>
+                        <p class="sb-help">Sur un petit écran, le formulaire est recentré et la largeur s’adapte à l’espace disponible.</p>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbAnimation"><span>Animation discrète à l’apparition du formulaire</span></label>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbCompactSecondary"><span>Afficher les actions secondaires en mode compact</span></label>
+                        <p class="sb-help">Connexion rapide, mot de passe oublié et changement de serveur restent accessibles lorsqu’ils sont proposés par Jellyfin.</p>
+                        <div class="sb-colors">
+                            <div>
+                                <label for="sbAccent">Couleur principale</label>
+                                <div class="sb-color"><input id="sbAccent" type="color" value="#805487"><span id="sbAccentText"></span></div>
+                            </div>
+                            <div>
+                                <label for="sbFocus">Couleur du focus</label>
+                                <div class="sb-color"><input id="sbFocus" type="color" value="#5DC3AC"><span id="sbFocusText"></span></div>
+                            </div>
+                        </div>
+
+                    </section>
+                    <div class="sb-actions">
+                        <button is="emby-button" type="submit" class="raised button-submit"><span>Appliquer et activer</span></button>
+                        <button is="emby-button" type="button" class="raised" id="sbDefaults"><span>Réglages d’origine</span></button>
+                    </div>
+                    </div>
+                    <aside class="sb-card sb-preview-card" aria-label="Éditeur visuel">
+                        <h2>Aperçu de la connexion</h2>
+                        <div class="sb-preview-toolbar" role="group" aria-label="Format d’écran">
+                            <button is="emby-button" type="button" class="raised" data-sb-device="desktop" aria-pressed="true">Ordinateur</button>
+                            <button is="emby-button" type="button" class="raised" data-sb-device="tablet" aria-pressed="false">Tablette</button>
+                            <button is="emby-button" type="button" class="raised" data-sb-device="phone" aria-pressed="false">Smartphone</button>
+                            <button is="emby-button" type="button" class="raised" id="sbPreviewExpand" aria-pressed="false">Agrandir</button>
+                        </div>
+                        <div class="sb-viewport" id="sbPreviewViewport">
+                            <div id="sbPreviewScreen"><iframe id="sbPreviewFrame" title="Simulation non interactive de la connexion" sandbox="allow-same-origin" referrerpolicy="no-referrer" tabindex="-1"></iframe></div>
+                        </div>
+                        <p id="sbDeviceCaption" class="sb-preview-caption">1440 × 900 px</p>
+                        <p id="sbPreviewNote" class="sb-preview-caption">Simulation hors connexion : aucune authentification ni modification du serveur.</p>
+                        <div class="sb-field">
+                            <label for="sbPreset">Modèle d’apparence</label>
+                            <select id="sbPreset"><option value="">Choisir un modèle</option><option value="minimal">Minimaliste</option><option value="cinema">Cinématographique</option><option value="glass">Verre dépoli</option></select>
+                        </div>
+                        <div class="sb-actions">
+                            <button is="emby-button" type="button" class="raised" id="sbApplyPreset">Appliquer le modèle</button>
+                        </div>
+                        <p class="sb-help">Le titre, les sources et les images sont conservés. Enregistrez avec « Appliquer et activer ».</p>
+                        <div class="sb-actions">
+                            <button is="emby-button" type="button" class="raised" id="sbExport">Exporter la configuration</button>
+                            <button is="emby-button" type="button" class="raised" id="sbImportButton">Importer la configuration</button>
+                            <input type="file" accept=".json,application/json" id="sbConfigFile" hidden>
+                        </div>
+                        <p id="sbConfigNotice" class="sb-preview-caption" role="status" aria-live="polite"></p>
+                    </aside>
+                    </div>
+                </fieldset>
+            </form>
+            <button is="emby-button" type="button" class="raised" id="sbDisable" disabled style="margin-top:.75rem"><span>Désactiver la personnalisation</span></button>
+            <section class="sb-card">
+                <h2>Connexion avec Bonfire</h2>
+                <p class="sb-help">Pour obtenir directement le formulaire identifiant / mot de passe, masquez les comptes dans l’écran de connexion via les paramètres natifs de chaque utilisateur Jellyfin. Server Branding ne modifie aucun compte. Bonfire continue à sélectionner les profils après connexion.</p>
+                <p class="sb-help">Si des comptes restent visibles, le sélecteur natif et la connexion manuelle restent accessibles. La connexion rapide, l’option « Se souvenir de moi » et la récupération du mot de passe ne sont pas modifiées.</p>
+                <details>
+                    <summary>Retour à l’interface native</summary>
+                    <p class="sb-help">Le bouton Désactiver retire uniquement le bloc CSS de Server Branding. Le reste de votre CSS est conservé. Si le plugin a été désactivé dans le catalogue, réactivez-le pour utiliser ce bouton, ou retirez le bloc entre les commentaires Server Branding: BEGIN et Server Branding: END dans Tableau de bord → Slogan.</p>
+                    <p class="sb-help">Testez dans une fenêtre privée, en gardant cette page administrateur ouverte.</p>
+                </details>
+            </section>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            'use strict';
+            const page = document.getElementById('ServerBrandingPage');
+            if (!page || page.dataset.sbBound === 'true') return;
+            page.dataset.sbBound = 'true';
+            const id = 'e721b653-574a-4929-b0d7-f1873fd5f742';
+            const $ = name => page.querySelector('#' + name);
+            const defaults = Object.freeze({Enabled:false, Title:'Le Sanctuaire du Dragon', Accent:'#805487', Focus:'#5DC3AC', ShowTitle:true, ShowLogo:true, ShowBackground:true, PanelOpacity:91, LogoHeight:88, BackgroundBrightness:100, BackgroundBlur:0, PanelAlignment:'center', PanelWidth:430, PanelRadius:22, ShowWelcome:true, WelcomeText:'', EntranceAnimation:false, CompactSecondaryActions:true, LogoSource:'', BackgroundSource:'', LogoUpload:'', BackgroundUpload:'', LogoWebCopy:'', BackgroundWebCopy:'', LogoWebUrl:'', BackgroundWebUrl:'', LogoDirectUrl:'', BackgroundDirectUrl:'', BackgroundColor:'#10101B'});
+            const ranges = Object.freeze([
+                ['sbLogoHeight','LogoHeight','px'],
+                ['sbBrightness','BackgroundBrightness','%'],
+                ['sbBlur','BackgroundBlur','px'],
+                ['sbWidth','PanelWidth','px'],
+                ['sbRadius','PanelRadius','px'],
+                ['sbOpacity','PanelOpacity','%']
+            ]);
+            const previewTemplate = "/* All selectors are scoped to Jellyfin's native login page. */\n#loginPage {\n    --sb-accent: __ACCENT__;\n    --sb-focus: __FOCUS__;\n    --sb-button-text: __BUTTON_TEXT__;\n    --sb-focus-text: __FOCUS_TEXT__;\n    --sb-background-image: __BACKGROUND_ASSET__;\n    --sb-panel-opacity: __OPACITY__;\n    --sb-panel-radius: __PANEL_RADIUS__;\n    --sb-panel-width: __PANEL_WIDTH__;\n    color: #f7f5fc;\n    color-scheme: dark;\n    /* Jellyfin itself paints the current Branding/Splashscreen beneath this page.\n       Keep the page transparent to it, or cover it when the administrator disables it. */\n    background-color: __BACKGROUND_COLOR__ !important;\n    background-image: linear-gradient(160deg, rgba(10,11,23,.22), rgba(7,8,15,.53))__BACKGROUND_IMAGE__ !important;\n    background-size: __BACKGROUND_SIZE__;\n    background-position: center;\n    background-repeat: no-repeat;\n    /* Filter the backdrop behind the page, never the form or other views. */\n    -webkit-backdrop-filter: __BACKDROP_FILTER__;\n    backdrop-filter: __BACKDROP_FILTER__;\n    box-sizing: border-box;\n    overflow-y: auto;\n    min-height: 100vh;\n    padding-bottom: max(1.2rem, env(safe-area-inset-bottom)) !important;\n}\n#loginPage:not(.hide):not([hidden]) {\n    display: flex;\n    flex-direction: column;\n}\n#loginPage > .margin-auto-y {\n    box-sizing: border-box;\n    display: flex;\n    flex-direction: column;\n    width: calc(100% - 2rem);\n    max-width: var(--sb-panel-width);\n    margin: auto __MARGIN_RIGHT__ auto __MARGIN_LEFT__ !important;\n    flex-shrink: 0;\n    padding: 2rem 2rem 1.65rem !important;\n    background: rgba(15, 15, 26, var(--sb-panel-opacity));\n    border: 1px solid rgba(207,187,226,.22);\n    border-radius: var(--sb-panel-radius);\n    animation: __ANIMATION__;\n    box-shadow: 0 20px 70px rgba(0,0,0,.4);\n    -webkit-backdrop-filter: blur(13px);\n    backdrop-filter: blur(13px);\n}\n/* Custom Logo owns the image. An absent variable produces no pseudo-element,\n   so missing/disabled Custom Logo leaves no empty logo area. Wide logos retain their aspect ratio. */\n#loginPage > .margin-auto-y::before {\n    content: __LOGO_CONTENT__;\n    display: block;\n    order: -2;\n    width: 100%;\n    height: __LOGO_HEIGHT__;\n    max-width: 100%;\n    /* The generated image controls whether this row exists. Paint the same\n       image as a contained background, and clip the intrinsic inline image. */\n    background: __LOGO__ center / contain no-repeat;\n    overflow: hidden;\n    text-indent: -10000px;\n    white-space: nowrap;\n    flex-shrink: 0;\n    margin: 0 auto .8rem;\n    pointer-events: none;\n}\n#loginPage > .margin-auto-y::after {\n    content: __TITLE__;\n    display: block;\n    order: -1;\n    padding-bottom: .35rem;\n    white-space: normal;\n    overflow-wrap: anywhere;\n    text-align: center;\n    font-size: clamp(1.35rem, 3.2vw, 1.65rem);\n    font-weight: 650;\n    line-height: 1.2;\n    letter-spacing: -.025em;\n    color: #f7f5fc;\n    pointer-events: none;\n}\n#loginPage .manualLoginForm,\n#loginPage .visualLoginForm,\n#loginPage .readOnlyContent {\n    width: 100% !important;\n    max-width: none !important;\n    box-sizing: border-box;\n}\n#loginPage .manualLoginForm .sectionTitle,\n#loginPage .visualLoginForm > h1 {\n    font-size: .95rem !important;\n    font-weight: 400;\n    line-height: 1.45;\n    text-align: center;\n    color: #c8c2d3;\n    margin: .55rem 0 1.45rem !important;\n    overflow-wrap: anywhere;\n}\n#loginPage .manualLoginForm .inputContainer {\n    margin: 0 0 1.05rem !important;\n}\n#loginPage .manualLoginForm .inputLabel {\n    position: static !important;\n    transform: none !important;\n    opacity: 1 !important;\n    color: #d5cfdf !important;\n    font-size: .85rem;\n    margin-bottom: .4rem;\n}\n#loginPage .manualLoginForm .emby-input,\n#loginPage .manualLoginForm input[type=\"text\"],\n#loginPage .manualLoginForm input[type=\"password\"] {\n    box-sizing: border-box;\n    min-height: 48px;\n    color: #fff !important;\n    background-color: rgba(252,248,255,.07) !important;\n    border: 1px solid rgba(205,194,225,.34) !important;\n    border-radius: 10px !important;\n    padding: .8rem .85rem;\n    font-size: 1rem;\n    box-shadow: none !important;\n}\n#loginPage .manualLoginForm .emby-input:focus,\n#loginPage .manualLoginForm input[type=\"text\"]:focus,\n#loginPage .manualLoginForm input[type=\"password\"]:focus {\n    border-color: var(--sb-focus) !important;\n    outline: 2px solid var(--sb-focus) !important;\n    outline-offset: 1px;\n}\n#loginPage .checkboxContainer {\n    color: #e9e4ef;\n    margin: .35rem 0 1.1rem !important;\n    font-size: .88rem;\n}\n#loginPage .emby-checkbox:checked + span + .checkboxOutline,\n#loginPage .emby-checkbox:checked + .checkboxOutline {\n    background-color: var(--sb-focus) !important;\n    border-color: var(--sb-focus) !important;\n}\n#loginPage .emby-checkbox:checked + span + .checkboxOutline > .checkboxIcon-checked {\n    color: var(--sb-focus-text) !important;\n    background: var(--sb-focus) !important;\n}\n#loginPage .emby-checkbox:focus-visible + span + .checkboxOutline {\n    outline: 2px solid var(--sb-focus);\n    outline-offset: 3px;\n}\n#loginPage .manualLoginForm .button-submit,\n#loginPage .readOnlyContent button.btnManual {\n    background: var(--sb-accent) !important;\n    color: var(--sb-button-text) !important;\n    font-weight: 650;\n    border: 1px solid transparent;\n    border-radius: 10px !important;\n    min-height: 46px;\n    text-transform: none !important;\n    margin: .35rem 0 !important;\n}\n#loginPage .readOnlyContent {\n    margin: .85rem auto 0 !important;\n}\n#loginPage .readOnlyContent .btnQuick {\n    background: rgba(255,255,255,.055) !important;\n    border: 1px solid rgba(214,200,234,.23) !important;\n    color: #f7f5fc !important;\n    border-radius: 10px !important;\n    min-height: 42px;\n    margin: .7rem 0 .45rem !important;\n    text-transform: none !important;\n}\n#loginPage .btnForgotPassword,\n#loginPage .btnSelectServer,\n#loginPage .btnCancel {\n    background: transparent !important;\n    border: 1px solid transparent !important;\n    color: #c8c2d3 !important;\n    border-radius: 8px !important;\n    min-height: 36px;\n    text-transform: none !important;\n    font-size: .86rem;\n    box-shadow: none !important;\n    margin: .15rem 0 !important;\n}\n#loginPage button:not(.card):hover {\n    filter: brightness(1.15);\n}\n#loginPage button:focus-visible {\n    outline: 2px solid var(--sb-focus) !important;\n    outline-offset: 3px;\n}\n#loginPage .loginDisclaimerContainer {\n    margin-top: .9rem !important;\n    color: #c8c2d3;\n    font-size: .85rem;\n    overflow-wrap: anywhere;\n}\n#loginPage .loginDisclaimerContainer:has(.loginDisclaimer:empty) {\n    display: none;\n}\n#loginPage #divUsers {\n    gap: .35rem;\n    justify-content: center;\n}\n#loginPage #divUsers .card {\n    width: 92px;\n    max-width: 33.333%;\n}\n#loginPage #divUsers .cardText {\n    overflow-wrap: anywhere;\n}\n@keyframes sb-login-appear {\n    from { opacity: .7; transform: translateY(8px); }\n    to { opacity: 1; transform: translateY(0); }\n}\n@media (max-width: 720px) {\n    #loginPage > .margin-auto-y {\n        margin-left: auto !important;\n        margin-right: auto !important;\n    }\n}\n@media (max-width: 520px) {\n    #loginPage > .margin-auto-y {\n        width: calc(100% - 1.4rem);\n        border-radius: max(0px, calc(var(--sb-panel-radius) - 5px));\n        padding: 1.5rem 1.3rem 1rem !important;\n    }\n}\n@media (max-height: 610px) {\n    #loginPage > .margin-auto-y {\n        margin-top: 1rem !important;\n        margin-bottom: 1rem !important;\n    }\n}\n@media (prefers-reduced-motion: reduce) {\n    #loginPage button { transition: none !important; }\n    #loginPage > .margin-auto-y { animation: none !important; }\n}\n\n/* 0.3.0 — responsive flow and accessible native controls. */\n#loginPage {\n    min-width: 0;\n    min-height: 0;\n    overflow-x: hidden;\n    scroll-padding-block: 1rem;\n    overflow-wrap: anywhere;\n}\n#loginPage > .margin-auto-y {\n    min-width: 0;\n}\n#loginPage .manualLoginForm .inputLabel,\n#loginPage .manualLoginForm .sectionTitle,\n#loginPage .visualLoginForm > h1,\n#loginPage .loginDisclaimerContainer {\n    color: #e4dfea;\n}\n#loginPage .manualLoginForm .emby-input,\n#loginPage .manualLoginForm input[type=\"text\"],\n#loginPage .manualLoginForm input[type=\"password\"] {\n    width: 100%;\n    max-width: 100%;\n    min-width: 0;\n    font-size: max(16px, 1rem);\n    border-color: rgba(224,215,240,.55) !important;\n    scroll-margin-block: .8rem;\n}\n#loginPage .manualLoginForm .inputLabel {\n    display: block;\n    font-size: .9rem;\n}\n#loginPage .checkboxContainer {\n    min-height: 44px;\n    align-items: center;\n}\n#loginPage .btnQuick,\n#loginPage .btnForgotPassword,\n#loginPage .btnSelectServer,\n#loginPage .btnCancel {\n    min-height: 44px;\n    color: #e8e3ef !important;\n    white-space: normal;\n    overflow-wrap: anywhere;\n}\n#loginPage button:not(.card) {\n    max-width: 100%;\n    white-space: normal;\n    overflow-wrap: anywhere;\n}\n__SECONDARY_RULES__\n/* A light inner ring and dark outer edge remain visible even with an arbitrary focus color. */\n#loginPage button:focus-visible,\n#loginPage a:focus-visible,\n#loginPage input:focus-visible,\n#loginPage .manualLoginForm .emby-input:focus-visible,\n#loginPage .manualLoginForm input[type=\"text\"]:focus-visible,\n#loginPage .manualLoginForm input[type=\"password\"]:focus-visible,\n#loginPage [tabindex]:focus-visible {\n    outline: 2px solid #fff !important;\n    outline-offset: 2px;\n    box-shadow: 0 0 0 2px var(--sb-focus), 0 0 0 5px #10101b !important;\n}\n#loginPage .emby-checkbox:focus-visible + span + .checkboxOutline,\n#loginPage .emby-checkbox:focus-visible + .checkboxOutline {\n    outline: 2px solid #fff !important;\n    outline-offset: 2px;\n    box-shadow: 0 0 0 2px var(--sb-focus), 0 0 0 5px #10101b !important;\n}\n\n/* Native errors and modal dialogs; never create or change messages. */\n#loginPage [role=\"alert\"]:not(:empty),\n#loginPage .fieldError:not(:empty),\n#loginPage .validationError:not(:empty) {\n    color: #ffe4e4 !important;\n    background: #48232c;\n    border: 1px solid #f3a5a9;\n    border-radius: 8px;\n    padding: .7rem .85rem;\n    margin-block: .65rem;\n    line-height: 1.5;\n    overflow-wrap: anywhere;\n}\n#loginPage .manualLoginForm input[aria-invalid=\"true\"],\n#loginPage .manualLoginForm input.invalid {\n    border-color: #f3a5a9 !important;\n}\n@supports selector(body:has(#loginPage)) {\n    body:has(#loginPage:not(.hide):not([hidden])) .dialog:not(.hide):not([hidden]),\n    body:has(#loginPage:not(.hide):not([hidden])) [role=\"alertdialog\"]:not(.hide):not([hidden]) {\n        color: #f7f5fc;\n        background-color: #1b1927;\n        border: 1px solid rgba(224,215,240,.45);\n        border-radius: 12px;\n        max-width: calc(100vw - 1.5rem);\n        box-sizing: border-box;\n        overflow-wrap: anywhere;\n    }\n    body:has(#loginPage:not(.hide):not([hidden])) .dialog .dialogContent,\n    body:has(#loginPage:not(.hide):not([hidden])) [role=\"alertdialog\"] .dialogContent {\n        line-height: 1.5;\n        color: #f7f5fc;\n        overflow-wrap: anywhere;\n    }\n    body:has(#loginPage:not(.hide):not([hidden])) .dialog button:focus-visible,\n    body:has(#loginPage:not(.hide):not([hidden])) [role=\"alertdialog\"] button:focus-visible {\n        outline: 2px solid #fff !important;\n        outline-offset: 2px;\n        box-shadow: 0 0 0 5px #10101b !important;\n    }\n}\n@media (max-width: 520px) {\n    #loginPage {\n        padding-left: env(safe-area-inset-left, 0px) !important;\n        padding-right: env(safe-area-inset-right, 0px) !important;\n    }\n    #loginPage > .margin-auto-y {\n        padding: 1.25rem 1rem 1rem !important;\n    }\n}\n@media (max-height: 610px) {\n    #loginPage {\n        padding-top: max(1rem, env(safe-area-inset-top, 0px)) !important;\n        padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)) !important;\n    }\n    #loginPage > .margin-auto-y {\n        margin-top: 0 !important;\n        margin-bottom: 0 !important;\n        padding-top: 1rem !important;\n        padding-bottom: 1rem !important;\n    }\n    #loginPage > .margin-auto-y::before {\n        max-height: 70px;\n        margin-bottom: .45rem;\n    }\n    #loginPage .manualLoginForm .inputContainer {\n        margin-bottom: .75rem !important;\n    }\n    #loginPage .manualLoginForm .sectionTitle,\n    #loginPage .visualLoginForm > h1 {\n        margin-bottom: .85rem !important;\n    }\n}\n@media (forced-colors: active) {\n    #loginPage button:focus-visible,\n    #loginPage input:focus-visible,\n    #loginPage .manualLoginForm .emby-input:focus-visible,\n    #loginPage .manualLoginForm input[type=\"text\"]:focus-visible,\n    #loginPage .manualLoginForm input[type=\"password\"]:focus-visible,\n    #loginPage [tabindex]:focus-visible {\n        outline: 2px solid Highlight !important;\n        box-shadow: none !important;\n    }\n    #loginPage .manualLoginForm input[aria-invalid=\"true\"] { border: 2px dashed Mark !important; }\n}\n\n__WELCOME_RULES__\n\n__IMAGE_FILTER_RULES__\n";
+            const previewCompactRules = "#loginPage .readOnlyContent .btnQuick:not(.hide):not([hidden]),\n#loginPage .readOnlyContent .btnForgotPassword:not(.hide):not([hidden]),\n#loginPage .readOnlyContent .btnSelectServer:not(.hide):not([hidden]) {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    vertical-align: middle;\n    width: auto !important;\n    max-width: 100%;\n    min-width: 0;\n    min-height: 44px;\n    padding: .5rem .7rem;\n    margin: .1rem .15rem !important;\n    white-space: normal;\n    overflow-wrap: anywhere;\n}\n#loginPage .readOnlyContent { text-align: center; }";
+            const previewDocument = "<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\">\n      <style>\n      html,body{margin:0;height:100%;font-family:Arial,sans-serif;font-size:16px;background:#10101b}\n      .backdropFixture{position:fixed;inset:0;background:#10101b;background-size:cover;background-position:center;}\n      .hide{display:none!important}.standalonePage{padding-top:4.5em!important;padding-bottom:5em!important;}\n      .page{position:absolute;inset:0}.margin-auto-y{margin-top:auto;margin-bottom:auto}\n      .margin-auto-x{margin-left:auto;margin-right:auto}.sectionTitle{font-size:1.75rem}\n      .inputLabel{display:inline-block;margin-bottom:.25em}.emby-input{display:block;width:100%;font:inherit;outline:none!important}\n      .block{display:block;width:100%;box-sizing:border-box}.raised{padding:.65rem;cursor:pointer;font:inherit;}\n      .flex{display:flex}.justify-content-center{justify-content:center}.align-items-center{align-items:center}\n      .checkboxContainer{display:flex;position:relative;align-items:center;gap:8px;cursor:pointer}\n      .emby-checkbox{accent-color:#5DC3AC;width:18px;height:18px}\n      .itemsContainer{display:flex;flex-wrap:wrap}.card{background:#242536;color:#fff;border:1px solid #827a91;border-radius:8px;padding:12px}\n      </style><style id=\"sbLiveCss\"></style></head><body>\n      <div class=\"backdropFixture\" aria-hidden=\"true\"></div>\n      <div id=\"loginPage\" class=\"page standalonePage backdropPage\">\n        <div class=\"padded-left padded-right padded-bottom-page margin-auto-y\">\n          <div class=\"manualLoginForm margin-auto-x\">\n            <div class=\"padded-left padded-right flex align-items-center justify-content-center\"><h1 class=\"sectionTitle\">Veuillez vous connecter</h1></div>\n            <div class=\"inputContainer\"><label class=\"inputLabel\" for=\"txtManualName\">Identifiant</label><input class=\"emby-input\" type=\"text\" id=\"txtManualName\" required autocomplete=\"off\" readonly></div>\n            <div class=\"inputContainer\"><label class=\"inputLabel\" for=\"txtManualPassword\">Mot de passe</label><input class=\"emby-input\" type=\"password\" id=\"txtManualPassword\" autocomplete=\"off\" readonly></div>\n            <label class=\"checkboxContainer\"><input class=\"chkRememberLogin emby-checkbox\" type=\"checkbox\" checked><span>Rester connecté</span></label>\n            <button type=\"button\" class=\"raised button-submit block\">Se connecter</button>\n            <div style=\"margin-top:.5em\"><button type=\"button\" class=\"raised cancel block btnCancel hide\">Annuler</button></div>\n          </div>\n          <div class=\"visualLoginForm hide\" style=\"text-align:center\"><h1>Veuillez vous connecter</h1><div id=\"divUsers\" class=\"itemsContainer vertical-wrap centered\"><button class=\"card\">Utilisateur</button></div></div>\n          <div class=\"readOnlyContent\" style=\"margin:.5em auto 1em\">\n            <button type=\"button\" class=\"raised cancel block btnManual hide\">Connexion manuelle</button>\n            <button type=\"button\" class=\"raised cancel block btnQuick\">Connexion rapide</button>\n            <button type=\"button\" class=\"raised cancel block btnForgotPassword\">Mot de passe oublié ?</button>\n            <button type=\"button\" class=\"raised block btnSelectServer hide\">Changer de serveur</button>\n            <div class=\"loginDisclaimerContainer\"><div class=\"loginDisclaimer\"></div></div>\n          </div>\n        </div>\n      </div></body></html>";
+            const imageKinds = ['Logo','Background'];
+            let media = {};
+            let current = null;
+            let busy = false;
+            let device = 'desktop';
+            let previewScheduled = false;
+            let lastPreviewCss = '';
+            const deviceSizes = {desktop:[1440,900],tablet:[834,1112],phone:[390,844]};
+            const presets = {
+                minimal:{Accent:'#525B68',Focus:'#B8C6D9',PanelOpacity:100,LogoHeight:78,BackgroundBrightness:90,BackgroundBlur:0,PanelAlignment:'center',PanelWidth:390,PanelRadius:10,EntranceAnimation:false,CompactSecondaryActions:true},
+                cinema:{Accent:'#805487',Focus:'#5DC3AC',PanelOpacity:88,LogoHeight:110,BackgroundBrightness:82,BackgroundBlur:0,PanelAlignment:'right',PanelWidth:460,PanelRadius:22,EntranceAnimation:true,CompactSecondaryActions:true},
+                glass:{Accent:'#5C718F',Focus:'#90DCCB',PanelOpacity:75,LogoHeight:96,BackgroundBrightness:100,BackgroundBlur:5,PanelAlignment:'center',PanelWidth:440,PanelRadius:30,EntranceAnimation:false,CompactSecondaryActions:true}
+            };
+            const verifiedDirect = {Logo:'',Background:''};
+            function status(message, kind) {
+                $('sbState').textContent = message;
+                $('sbState').dataset.kind = kind || '';
+            }
+            function reflect() {
+                const accent = $('sbAccent').value.toUpperCase();
+                $('sbAccentText').textContent = accent;
+                $('sbFocusText').textContent = $('sbFocus').value.toUpperCase();
+                ranges.forEach(([name, , unit]) => { $(name + 'Text').textContent = $(name).value + ' ' + unit; });
+                $('sbLogoHeight').disabled = $('sbLogoSource').value === 'none';
+                $('sbBrightness').disabled = $('sbBackgroundSource').value === 'none';
+                $('sbBlur').disabled = $('sbBackgroundSource').value === 'none';
+                $('sbWelcomeText').disabled = !$('sbShowWelcome').checked;
+                queuePreview();
+            }
+            function fill(config) {
+                $('sbTitle').value = config.Title || defaults.Title;
+                $('sbAccent').value = /^#[0-9a-f]{6}$/i.test(config.Accent || '') ? config.Accent : defaults.Accent;
+                $('sbFocus').value = /^#[0-9a-f]{6}$/i.test(config.Focus || '') ? config.Focus : defaults.Focus;
+                $('sbShowTitle').checked = config.ShowTitle !== false;
+                media = {};
+                for (const kind of imageKinds) {
+                    const native = kind === 'Logo' ? 'plugin' : 'native';
+                    const requested = config[kind+'Source'];
+                    $('sb'+kind+'Source').value = [native,'upload','cached','direct','none'].includes(requested) ? requested : (config['Show'+kind] === false ? 'none' : native);
+                    for (const key of ['Upload','WebCopy','WebUrl','DirectUrl']) media[kind+key] = typeof config[kind+key] === 'string' ? config[kind+key] : '';
+                    $('sb'+kind+'WebUrl').value = media[kind+'WebUrl'];
+                    $('sb'+kind+'DirectUrl').value = media[kind+'DirectUrl'];
+                    verifiedDirect[kind] = '';
+                    $('sb'+kind+'File').value = '';
+                    reflectImage(kind);
+                }
+                $('sbBackgroundColor').value = /^#[0-9a-f]{6}$/i.test(config.BackgroundColor || '') ? config.BackgroundColor : defaults.BackgroundColor;
+                $('sbShowWelcome').checked = config.ShowWelcome !== false;
+                $('sbWelcomeText').value = typeof config.WelcomeText === 'string' ? config.WelcomeText : defaults.WelcomeText;
+                $('sbAlignment').value = ['left','center','right'].includes(config.PanelAlignment) ? config.PanelAlignment : defaults.PanelAlignment;
+                $('sbAnimation').checked = config.EntranceAnimation === true;
+                $('sbCompactSecondary').checked = config.CompactSecondaryActions !== false;
+                ranges.forEach(([name, key]) => {
+                    const el = $(name);
+                    const value = config[key];
+                    el.value = Number.isInteger(value) && value >= Number(el.min) && value <= Number(el.max) ? value : defaults[key];
+                });
+                reflect();
+            }
+            function settings(enabled) {
+                const config = {
+                    Enabled:enabled,Title:$('sbTitle').value.trim(),Accent:$('sbAccent').value.toUpperCase(),Focus:$('sbFocus').value.toUpperCase(),
+                    ShowTitle:$('sbShowTitle').checked,ShowLogo:$('sbLogoSource').value!=='none',ShowBackground:$('sbBackgroundSource').value!=='none',
+                    LogoSource:$('sbLogoSource').value,BackgroundSource:$('sbBackgroundSource').value,BackgroundColor:$('sbBackgroundColor').value.toUpperCase(),
+                    ShowWelcome:$('sbShowWelcome').checked,WelcomeText:$('sbWelcomeText').value.trim(),
+                    PanelAlignment:$('sbAlignment').value,EntranceAnimation:$('sbAnimation').checked,
+                    CompactSecondaryActions:$('sbCompactSecondary').checked
+                };
+                for (const kind of imageKinds) {
+                    config[kind+'Upload'] = media[kind+'Upload'];
+                    config[kind+'WebCopy'] = media[kind+'WebCopy'];
+                    config[kind+'WebUrl'] = media[kind+'WebUrl'];
+                    config[kind+'DirectUrl'] = $('sb'+kind+'DirectUrl').value.trim();
+                }
+                ranges.forEach(([name,key]) => { config[key] = Number($(name).value); });
+                return config;
+            }
+            function lock(value) {
+                busy = value;
+                $('sbSettings').disabled = value || !current;
+                $('sbDisable').disabled = value || !current;
+            }
+            function sourceStatus(branding) {
+                const hasLogo = !!getComputedStyle(document.documentElement).getPropertyValue('--customlogo-image').trim();
+                const logo = $('sbLogoSource').value === 'plugin' ? (hasLogo ? 'Logo Custom Logo détecté.' : 'Logo Custom Logo non détecté.') : '';
+                const background = $('sbBackgroundSource').value === 'native' ? (branding && branding.SplashscreenEnabled ? 'Image de démarrage Jellyfin activée.' : 'Image de démarrage non activée ou état indisponible.') : '';
+                $('sbSources').textContent = [logo,background].filter(Boolean).join(' ');
+                queuePreview();
+            }
+            function imageStatus(kind, msg) { $('sb'+kind+'ImageStatus').textContent = msg; }
+            function preview(kind, url) {
+                const img = $('sb'+kind+'ImagePreview');
+                img.hidden = !url;
+                if (url) img.src = url; else img.removeAttribute('src');
+            }
+            function reflectImage(kind) {
+                const base = 'sb'+kind, mode = $(base+'Source').value;
+                $(base+'UploadPanel').hidden = mode !== 'upload';
+                $(base+'CachePanel').hidden = mode !== 'cached';
+                $(base+'DirectPanel').hidden = mode !== 'direct';
+                // Keep hidden URL fields out of browser form validation.
+                $(base+'WebUrl').disabled = mode !== 'cached';
+                $(base+'DirectUrl').disabled = mode !== 'direct';
+                const data = mode === 'upload' ? media[kind+'Upload'] : mode === 'cached' ? media[kind+'WebCopy'] : '';
+                preview(kind, data || '');
+                if (mode === 'upload' || mode === 'cached') imageStatus(kind,data ? 'Image conservée. Appliquer pour utiliser cette source.' : 'Aucune image enregistrée.');
+                else if (mode === 'direct') imageStatus(kind,'Utilisez Vérifier l’image pour tester l’URL.');
+                else imageStatus(kind,'');
+                queuePreview();
+            }
+            function httpsUrl(value) {
+                const parsed = new URL(value.trim());
+                if (parsed.protocol !== 'https:' || parsed.username || parsed.password || value.length > 2048) throw new Error('URL HTTPS sans identifiants requise.');
+                return parsed.href;
+            }
+            async function raster(blob, kind) {
+                if (!blob.size || blob.size > 15*1024*1024) throw new Error('Fichier vide ou supérieur à 15 Mo.');
+                const h = new Uint8Array(await blob.slice(0,12).arrayBuffer());
+                const png = h.length >= 12 && [137,80,78,71,13,10,26,10].every((v,i)=>h[i]===v);
+                const jpg = h[0]===255 && h[1]===216 && h[2]===255;
+                const webp = h.length>=12 && String.fromCharCode(...h.slice(0,4))==='RIFF' && String.fromCharCode(...h.slice(8,12))==='WEBP';
+                if (!png && !jpg && !webp) throw new Error('Formats acceptés : PNG, JPEG, WebP.');
+                const bitmap = await createImageBitmap(blob);
+                try {
+                    const max = kind==='Logo' ? 800 : 1920;
+                    if (!bitmap.width || !bitmap.height || bitmap.width*bitmap.height > 60e6) throw new Error('Dimensions trop importantes.');
+                    const scale = Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1,Math.round(bitmap.width*scale)); canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+                    const limit = kind==='Logo' ? 1024*1024 : 3*1024*1024;
+                    for (const quality of [.92,.8,.65,.5]) {
+                        const out = canvas.toDataURL('image/webp',quality);
+                        if (out.length <= Math.floor(limit/3)*4+22) return out;
+                    }
+                    throw new Error('Image trop volumineuse après compression.');
+                } finally { bitmap.close(); }
+            }
+            async function webBlob(url) {
+                const controller = new AbortController();
+                const timer = setTimeout(()=>controller.abort(),15000);
+                try {
+                    const res = await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal});
+                    if (!res.ok || !res.body) throw new Error('Image inaccessible.');
+                    const reader = res.body.getReader(), chunks=[];
+                    let size=0;
+                    while (true) {
+                        const {done,value}=await reader.read();
+                        if (done) break;
+                        size+=value.length;
+                        if(size>15*1024*1024) { await reader.cancel(); throw new Error('Image supérieure à 15 Mo.'); }
+                        chunks.push(value);
+                    }
+                    return new Blob(chunks);
+                } finally { clearTimeout(timer); }
+            }
+            async function importImage(kind, fromWeb, file) {
+                if (busy || !current) return;
+                lock(true); imageStatus(kind,'Traitement en cours…');
+                try {
+                    const url = fromWeb ? httpsUrl($('sb'+kind+'WebUrl').value) : '';
+                    const blob = fromWeb ? await webBlob(url) : file;
+                    if (!blob) return;
+                    const data = await raster(blob,kind);
+                    media[kind+(fromWeb?'WebCopy':'Upload')] = data;
+                    if (fromWeb) { media[kind+'WebUrl']=url; $('sb'+kind+'WebUrl').value=url; }
+                    reflectImage(kind);
+                } catch(e) { imageStatus(kind,'Import impossible : '+(e.message||'image inaccessible')+'. La copie précédente est conservée.'); }
+                finally { $('sb'+kind+'File').value=''; lock(false); }
+            }
+            for(const kind of imageKinds) {
+                const base='sb'+kind;
+                $(base+'Source').addEventListener('change',()=>{ reflectImage(kind); reflect(); sourceStatus(lastBranding); });
+                $(base+'File').addEventListener('change',()=>importImage(kind,false,$(base+'File').files[0]));
+                $(base+'Fetch').addEventListener('click',()=>importImage(kind,true));
+                $(base+'RemoveUpload').addEventListener('click',()=>{media[kind+'Upload']='';reflectImage(kind);});
+                $(base+'RemoveCache').addEventListener('click',()=>{media[kind+'WebCopy']='';media[kind+'WebUrl']='';$(base+'WebUrl').value='';reflectImage(kind);});
+                $(base+'PreviewDirect').addEventListener('click',()=>{
+                    try { const url=httpsUrl($(base+'DirectUrl').value); verifiedDirect[kind]=url; preview(kind,url); imageStatus(kind,'Vérification en cours…'); queuePreview(); }
+                    catch(e) { preview(kind,'');imageStatus(kind,e.message); }
+                });
+                $(base+'ImagePreview').addEventListener('error',()=>{preview(kind,'');imageStatus(kind,'Image inaccessible ou illisible.');});
+                $(base+'ImagePreview').addEventListener('load',()=>{if($(base+'Source').value==='direct') imageStatus(kind,'Image accessible depuis ce navigateur.');});
+            }
+            let lastBranding = null;
+            async function cssStatus(config) {
+                try {
+                    const branding = await ApiClient.getJSON(ApiClient.getUrl('Branding/Configuration'));
+                    lastBranding = branding;
+                    sourceStatus(branding);
+                    const css = branding.CustomCss || '';
+                    const installed = css.includes('/* Server Branding: BEGIN */') && css.includes('/* Server Branding: END */');
+                    if (installed !== !!config.Enabled) status('Le CSS de Jellyfin et le réglage du plugin diffèrent. Appliquez ou désactivez pour les synchroniser.', 'error');
+                    else if (installed && !css.includes('/* Server Branding: CSS v6 */')) status('Ancienne version du thème détectée. Cliquez sur Appliquer et activer pour utiliser les nouveaux réglages.', 'error');
+                    else status(installed ? 'Personnalisation active. Testez dans une fenêtre privée.' : 'Personnalisation inactive. Le CSS existant n’a pas été modifié.', installed ? 'success' : '');
+                } catch {
+                    lastBranding = null;
+                    sourceStatus(null);
+                    status(config.Enabled ? 'Personnalisation configurée. Vérification du CSS indisponible.' : 'Personnalisation configurée comme inactive.', '');
+                }
+            }
+            async function load() {
+                if (busy) return;
+                lock(true);
+                status('Chargement…');
+                try {
+                    current = Object.assign({}, defaults, await ApiClient.getPluginConfiguration(id));
+                    fill(current);
+                    await cssStatus(current);
+                } catch {
+                    current = null;
+                    status('Impossible de charger la configuration. Vérifiez votre session administrateur et réessayez.', 'error');
+                } finally { lock(false); }
+            }
+            async function save(config) {
+                if (busy || !current) return;
+                lock(true);
+                status('Enregistrement…');
+                try {
+                    await ApiClient.updatePluginConfiguration(id, config);
+                    current = config;
+                    fill(current);
+                    sourceStatus(lastBranding);
+                    status(config.Enabled ? 'Personnalisation enregistrée. Ouvrez la connexion dans une fenêtre privée.' : 'Personnalisation retirée. Actualisez la page de connexion.', 'success');
+                } catch {
+                    status('Enregistrement impossible. Vérifiez le CSS personnalisé et les journaux de Jellyfin, puis réessayez.', 'error');
+                } finally { lock(false); }
+            }
+            $('sbForm').addEventListener('submit', event => { event.preventDefault(); if ($('sbForm').reportValidity()) save(settings(true)); });
+            $('sbDisable').addEventListener('click', () => save(Object.assign({}, current || defaults, {Enabled:false})));
+            $('sbDefaults').addEventListener('click', () => { fill(Object.assign({},defaults,media,{LogoDirectUrl:$('sbLogoDirectUrl').value,BackgroundDirectUrl:$('sbBackgroundDirectUrl').value})); sourceStatus(lastBranding); });
+            $('sbForm').addEventListener('input', reflect);
+            $('sbForm').addEventListener('change', reflect);
+            // Preview is an isolated document: no scripts, no real forms, no login actions.
+            // The CSS template is the exact Assets/login.css snapshot; CI verifies equality.
+            const cssString = value => '"' + Array.from(value || '', ch=>'\\'+ch.codePointAt(0).toString(16).toUpperCase()+' ').join('') + '"';
+            const validColor = v=>typeof v==='string' && /^#[0-9a-f]{6}$/i.test(v);
+            const rasterCss = s=>typeof s==='string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s) ? 'url("'+s+'")' : 'none';
+            function previewImage(c,kind) {
+                const mode=c[kind+'Source'];
+                if (kind==='Logo' && mode==='plugin') return 'var(--customlogo-image, none)';
+                if (mode==='upload') return rasterCss(c[kind+'Upload']);
+                if (mode==='cached') return rasterCss(c[kind+'WebCopy']);
+                if (mode==='direct') {
+                    try {
+                        const url=httpsUrl(c[kind+'DirectUrl']);
+                        // Imported or unverified links do not make background requests.
+                        if (verifiedDirect[kind]===url) return 'url('+cssString(url)+')';
+                    } catch {}
+                }
+                return 'none';
+            }
+            function contrast(color) {
+                const rgb=[1,3,5].map(i=>{
+                    const c=parseInt(color.slice(i,i+2),16)/255;
+                    return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
+                });
+                return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#000000':'#FFFFFF';
+            }
+            function buildPreviewCss(c) {
+                const logo=previewImage(c,'Logo'), bg=previewImage(c,'Background');
+                const native=c.BackgroundSource==='native';
+                const filter=c.BackgroundSource==='none'||(c.BackgroundBlur===0&&c.BackgroundBrightness===100)?'none':'blur('+c.BackgroundBlur+'px) brightness('+c.BackgroundBrightness+'%)';
+                const customFilter=!native&&bg!=='none'&&filter!=='none';
+                const selectors='#loginPage .manualLoginForm > div:first-child > h1.sectionTitle,\n#loginPage .visualLoginForm > h1';
+                let welcome='';
+                if (!c.ShowWelcome || c.WelcomeText.trim()) {
+                    welcome=selectors+' { font-size: 0 !important; line-height: 0; margin: 0 !important; }\n';
+                    if(c.ShowWelcome) welcome+=selectors.replace(',', '::after,')+'::after {\n    content: '+cssString(c.WelcomeText.trim())+';\n    display: block; font-size: .95rem; line-height: 1.45; margin: .55rem 0 1.45rem;\n    overflow-wrap: anywhere; white-space: normal;\n}';
+                }
+                const importedRule=customFilter?'#loginPage { background-image: linear-gradient(160deg, rgba(10,11,23,.22), rgba(7,8,15,.53)) !important; isolation: isolate; }\n#loginPage::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(160deg, rgba(10,11,23,.22), rgba(7,8,15,.53)), var(--sb-background-image); background-size: cover; background-position: center; background-repeat: no-repeat; filter: '+filter+'; }':'';
+                const values={
+                    ACCENT:c.Accent,FOCUS:c.Focus,BUTTON_TEXT:contrast(c.Accent),FOCUS_TEXT:contrast(c.Focus),
+                    OPACITY:(c.PanelOpacity/100).toFixed(2),BACKGROUND_COLOR:native?'transparent':c.BackgroundColor.toLowerCase(),
+                    LOGO:logo,LOGO_CONTENT:c.LogoSource==='plugin'?logo:logo==='none'?'none':'""',
+                    BACKGROUND_ASSET:bg,BACKGROUND_IMAGE:bg==='none'||customFilter?'':', var(--sb-background-image)',BACKGROUND_SIZE:bg==='none'?'auto':'cover',
+                    TITLE:c.ShowTitle?cssString(c.Title.trim()):'none',LOGO_HEIGHT:c.LogoHeight+'px',
+                    PANEL_WIDTH:c.PanelWidth+'px',PANEL_RADIUS:c.PanelRadius+'px',
+                    MARGIN_LEFT:c.PanelAlignment==='left'?'max(1rem, 5vw)':'auto',
+                    MARGIN_RIGHT:c.PanelAlignment==='right'?'max(1rem, 5vw)':'auto',
+                    BACKDROP_FILTER:native?filter:'none',IMAGE_FILTER_RULES:importedRule,WELCOME_RULES:welcome,
+                    SECONDARY_RULES:c.CompactSecondaryActions?previewCompactRules:'',
+                    ANIMATION:c.EntranceAnimation?'sb-login-appear 360ms ease-out both':'none'
+                };
+                return previewTemplate.replace(/__([A-Z_]+)__/g,(_,key)=>values[key]??'');
+            }
+            function setPreviewSize() {
+                const [w,h]=deviceSizes[device];
+                const viewport=$('sbPreviewViewport'), screen=$('sbPreviewScreen'), frame=$('sbPreviewFrame');
+                const wide=page.querySelector('.sb-editor').classList.contains('sb-wide');
+                const scale=Math.min(1,Math.max(1,viewport.clientWidth-18)/w,(wide?760:540)/h);
+                screen.style.width=Math.round(w*scale)+'px'; screen.style.height=Math.round(h*scale)+'px';
+                frame.style.width=w+'px'; frame.style.height=h+'px';frame.style.transform='scale('+scale+')';
+                $('sbDeviceCaption').textContent=w+' × '+h+' px · '+Math.round(scale*100)+' %';
+            }
+            function queuePreview() {
+                if(previewScheduled) return;
+                previewScheduled=true;
+                requestAnimationFrame(()=>{
+                    previewScheduled=false;
+                    setPreviewSize();
+                    const frame=$('sbPreviewFrame'), doc=frame.contentDocument;
+                    if(!doc||!doc.getElementById('sbLiveCss')) return;
+                    const c=settings(true);
+                    const css=buildPreviewCss(c);
+                    if(css!==lastPreviewCss) {doc.getElementById('sbLiveCss').textContent=css;lastPreviewCss=css;}
+                    const logo=getComputedStyle(document.documentElement).getPropertyValue('--customlogo-image').trim();
+                    if(logo) doc.documentElement.style.setProperty('--customlogo-image',logo);
+                    else doc.documentElement.style.removeProperty('--customlogo-image');
+                    const backdrop=doc.querySelector('.backdropFixture');
+                    let nativeImage='';
+                    if(c.BackgroundSource==='native' && lastBranding?.SplashscreenEnabled) {
+                        try {
+                            const url=new URL(ApiClient.getUrl('Branding/Splashscreen'),location.href);
+                            if(['https:','http:'].includes(url.protocol)&&url.origin===location.origin) nativeImage='url('+cssString(url.href)+')';
+                        } catch {}
+                    }
+                    backdrop.style.backgroundImage=nativeImage||'none';
+                    const pending=imageKinds.some(kind=>c[kind+'Source']==='direct'&&previewImage(c,kind)==='none'&&c[kind+'DirectUrl']);
+                    $('sbPreviewNote').textContent=pending?'URL directe : cliquez sur Vérifier l’image pour l’afficher dans la simulation.':'Simulation non interactive. L’apparence exacte dépend des images, du client et du CSS natif Jellyfin.';
+                });
+            }
+            function applyPreset() {
+                if(busy||!current) return;
+                const preset=presets[$('sbPreset').value];
+                if(!preset) { $('sbConfigNotice').textContent='Choisissez un modèle.';return; }
+                const savedDirect={...verifiedDirect};
+                fill(Object.assign(settings(true),preset));
+                Object.assign(verifiedDirect,savedDirect);queuePreview();
+                $('sbConfigNotice').textContent='Modèle appliqué à l’aperçu. Les images et le titre sont conservés.';
+            }
+            // Versioned and self-contained portable format. Validate completely before mutating the draft.
+            const configFormat='ServerBranding';
+            function validateText(value,max,mandatory=false) {
+                return typeof value==='string'&&value.length<=max&&!/[\x00-\x1f\x7f-\x9f]/.test(value)&&(!mandatory||value.trim().length>0);
+            }
+            async function validateImageData(value,kind) {
+                if(value==='') return;
+                const limit=kind==='Logo'?1024*1024:3*1024*1024;
+                if(typeof value!=='string'||value.length>Math.ceil(limit/3)*4+30||rasterCss(value)==='none') throw new Error('Image '+kind+' invalide.');
+                const [prefix,data]=value.split(',');
+                let decoded;
+                try {decoded=atob(data);} catch {throw new Error('Image Base64 invalide.');}
+                if(decoded.length>limit||decoded.length<12||btoa(decoded)!==data) throw new Error('Image trop volumineuse ou invalide.');
+                const bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));
+                const png=[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);
+                const jpg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255&&bytes[bytes.length-2]===255&&bytes[bytes.length-1]===217;
+                const webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
+                if(!(prefix==='data:image/png;base64'&&png||prefix==='data:image/jpeg;base64'&&jpg||prefix==='data:image/webp;base64'&&webp)) throw new Error('Format d’image incorrect.');
+                const b=await createImageBitmap(new Blob([bytes],{type:prefix.slice(5,-7)}));
+                try { if(!b.width||!b.height||b.width*b.height>60e6) throw new Error('Dimensions trop importantes.'); }
+                finally{b.close();}
+            }
+            async function validatedConfig(doc) {
+                if(!doc||typeof doc!=='object'||Array.isArray(doc)||doc.format!==configFormat||doc.version!==1||!doc.settings||typeof doc.settings!=='object'||Array.isArray(doc.settings)) throw new Error('Fichier Server Branding version 1 attendu.');
+                const c=doc.settings;
+                const keys=Object.keys(defaults).filter(k=>k!=='Enabled');
+                if(keys.some(k=>!Object.prototype.hasOwnProperty.call(c,k))||Object.keys(c).some(k=>!keys.includes(k))) throw new Error('Champs de configuration manquants ou inconnus.');
+                for(const k of keys) if(typeof defaults[k]==='boolean'&&typeof c[k]!=='boolean') throw new Error('Option '+k+' invalide.');
+                if(!validateText(c.Title,80,true)||!validateText(c.WelcomeText,120)||!['Accent','Focus','BackgroundColor'].every(k=>validColor(c[k]))) throw new Error('Titre, message ou couleur invalide.');
+                if(!['left','center','right'].includes(c.PanelAlignment)) throw new Error('Position invalide.');
+                for(const [name,key] of ranges) if(!Number.isInteger(c[key])||c[key]<Number($(name).min)||c[key]>Number($(name).max)) throw new Error('Valeur '+key+' hors limites.');
+                for(const kind of imageKinds) {
+                    const native=kind==='Logo'?'plugin':'native';
+                    if(![native,'upload','cached','direct','none'].includes(c[kind+'Source'])) throw new Error('Source '+kind+' invalide.');
+                    for(const suffix of ['WebUrl','DirectUrl']) {
+                        const url=c[kind+suffix];
+                        if(typeof url!=='string'||(url!==''&&(!validateText(url,2048)||/\s/.test(url)))) throw new Error('URL invalide.');
+                        if(url) httpsUrl(url);
+                    }
+                    for(const suffix of ['Upload','WebCopy']) await validateImageData(c[kind+suffix],kind);
+                }
+                return c;
+            }
+            function exportConfig() {
+                if(busy||!current) return;
+                const c=settings(true);delete c.Enabled;
+                const blob=new Blob([JSON.stringify({format:configFormat,version:1,settings:c},null,2)],{type:'application/json'});
+                const url=URL.createObjectURL(blob), a=document.createElement('a');
+                a.href=url;a.download='ServerBranding-configuration.json';document.body.appendChild(a);a.click();a.remove();
+                setTimeout(()=>URL.revokeObjectURL(url),1000);
+                $('sbConfigNotice').textContent='Configuration exportée, images incluses. Ce fichier peut contenir des URL privées.';
+            }
+            async function importConfig(file) {
+                if(busy||!current||!file) return;
+                lock(true);
+                try {
+                    if(file.size>12*1024*1024) throw new Error('Fichier trop volumineux (12 Mo maximum).');
+                    const c=await validatedConfig(JSON.parse(await file.text()));
+                    fill(Object.assign({},c,{Enabled:current.Enabled}));
+                    sourceStatus(lastBranding);
+                    $('sbPreset').value='';
+                    $('sbConfigNotice').textContent='Configuration importée dans l’éditeur. Aucun changement sur le serveur avant Appliquer et activer.';
+                } catch(e) { $('sbConfigNotice').textContent='Import refusé : '+(e.message||'fichier invalide')+'. Les réglages sont conservés.'; }
+                finally{$('sbConfigFile').value='';lock(false);}
+            }
+            $('sbApplyPreset').addEventListener('click',applyPreset);
+            $('sbExport').addEventListener('click',exportConfig);
+            $('sbImportButton').addEventListener('click',()=>$('sbConfigFile').click());
+            $('sbConfigFile').addEventListener('change',()=>importConfig($('sbConfigFile').files[0]));
+            page.querySelectorAll('[data-sb-device]').forEach(button=>button.addEventListener('click',()=>{
+                device=button.dataset.sbDevice;
+                page.querySelectorAll('[data-sb-device]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+                queuePreview();
+            }));
+            $('sbPreviewExpand').addEventListener('click',()=>{
+                const wide=page.querySelector('.sb-editor').classList.toggle('sb-wide');
+                $('sbPreviewExpand').textContent=wide?'Réduire':'Agrandir';
+                $('sbPreviewExpand').setAttribute('aria-pressed',String(wide));
+                queuePreview();
+            });
+            $('sbPreviewFrame').addEventListener('load',()=>{lastPreviewCss='';queuePreview();});
+            $('sbPreviewFrame').srcdoc=previewDocument;
+            const previewResize=typeof ResizeObserver==='function'?new ResizeObserver(setPreviewSize):null;
+            previewResize?.observe($('sbPreviewViewport'));
+            page.addEventListener('viewshow', load);
+            page.addEventListener('pageshow', load);
+            load();
+        })();
+    </script>
+</div>

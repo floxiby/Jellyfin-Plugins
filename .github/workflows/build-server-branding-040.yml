@@ -1,0 +1,47 @@
+name: Server Branding 0.4.0 - vérification
+on:
+  push:
+    branches:
+      - build/server-branding-0.4.0
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sources/ServerBranding/0.4.0
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compiler
+        run: dotnet build Jellyfin.Plugin.ServerBranding.csproj -c Release
+      - name: Tests du générateur
+        run: dotnet run --project Tests/Tests.csproj -c Release -- preview.css disabled.css custom.css left.css standard.css | tee tests-dotnet.log
+      - name: Installer Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Vérifier l’interface
+        run: |
+          mkdir -p screenshots
+          export CHROMIUM="$(node -p "require('playwright').chromium.executablePath()")"
+          node Tests/preview.cjs preview.css screenshots disabled.css custom.css left.css standard.css | tee tests-preview.log
+          node Tests/admin.cjs Web/config.html screenshots preview.css | tee tests-admin.log
+      - name: Créer les archives
+        run: |
+          printf 'Compilation Release et tests CI réussis.\nAucun test sur serveur réel.\n' > Tests/RESULTATS.txt
+          cat tests-dotnet.log tests-preview.log tests-admin.log >> Tests/RESULTATS.txt
+          mkdir -p ../../../artifacts
+          zip -j ../../../artifacts/ServerBranding-0.4.0-TEST.zip bin/Release/net10.0/Jellyfin.Plugin.ServerBranding.dll meta.json image.png README.md
+          zip -r ../../../artifacts/ServerBranding-0.4.0-TEST-source.zip .gitignore Assets Configuration Jellyfin.Plugin.ServerBranding.csproj ManagedCss.cs ImageSources.cs Plugin.cs README.md Tests/Program.cs Tests/Tests.csproj Tests/RESULTATS.txt Tests/admin.cjs Tests/preview.cjs Web image.png meta.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ServerBranding-0.4.0-TEST
+          path: artifacts/*.zip

@@ -1,0 +1,1 @@
+Version 0.4.0 — tests à exécuter sur CI.
