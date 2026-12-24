@@ -1,5 +1,23 @@
 [
   {
+    "guid": "4c200eeb-fb9d-4c44-82f7-96f247bfba0f",
+    "name": "Avatar Sync",
+    "overview": "GetAvatar comme galerie et source d'avatars de référence.",
+    "description": "Synchronisation GetAvatar, Bonfire et avatars natifs Jellyfin.",
+    "owner": "floxiby",
+    "category": "General",
+    "versions": [
+      {
+        "version": "0.1.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/AvatarSync/0.1.0.0/AvatarSync-0.1.0-TEST.zip",
+        "checksum": "c0672c5ae4fec58f2492aa30808a27b2",
+        "timestamp": "2026-12-24T16:39:11Z",
+        "changelog": "0.1.0 TEST : galerie GetAvatar de référence dans Bonfire, synchronisation des portraits natifs, déduplication et respect des autorisations de profil."
+      }
+    ]
+  },
+  {
     "guid": "b8a0b7ae-723f-42ca-aaea-dbbbc0bc9d75",
     "name": "Collection Shuffle",
     "overview": "Tirage quotidien de collections visibles sur l'accueil.",

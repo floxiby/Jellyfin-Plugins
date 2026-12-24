@@ -58,5 +58,10 @@
     "path": "packages/ServerBranding/0.2.0.0/ServerBranding-0.2.0-TEST.zip",
     "size": 132781,
     "sha256": "e5667a4bff61b028854c5dbb55530e1186c58ba5a9807a97aeba067f1fd2d57c"
+  },
+  {
+    "path": "packages/AvatarSync/0.1.0.0/AvatarSync-0.1.0-TEST.zip",
+    "size": 34016,
+    "sha256": "d13ac634f6d90c55a3c2703ea3575b3e0884c68bb4db7ece7bf071f47f5f9848"
   }
 ]
