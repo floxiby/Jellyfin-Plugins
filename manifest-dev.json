@@ -107,6 +107,25 @@
     ]
   },
   {
+    "guid": "e721b653-574a-4929-b0d7-f1873fd5f742",
+    "name": "Server Branding",
+    "overview": "Personnalisation visuelle de la connexion native Jellyfin",
+    "description": "Thème réversible de connexion avec configuration administrateur. Aucun changement de l’authentification.",
+    "owner": "floxiby",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/ServerBranding.png",
+    "versions": [
+      {
+        "version": "0.1.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.1.0.0/ServerBranding-0.1.0-TEST.zip",
+        "checksum": "04b4162953cdb2f58d62e02bcbe09852",
+        "timestamp": "2026-12-24T00:00:00Z",
+        "changelog": "Première version TEST : connexion aux couleurs du Sanctuaire, réglages d’apparence et restauration du CSS existant."
+      }
+    ]
+  },
+  {
     "guid": "73e497d0-5362-4c43-9505-c63f1c1eaa02",
     "name": "Studio Collections",
     "overview": "Custom studio groups on your Jellyfin home screen",

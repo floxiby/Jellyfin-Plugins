@@ -43,5 +43,10 @@
     "path": "packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip",
     "size": 174592,
     "sha256": "150b3dcc6e4ed29ff1c9cba1f9ad1ec84297e82022fc59a170fb5db699503f91"
+  },
+  {
+    "path": "packages/ServerBranding/0.1.0.0/ServerBranding-0.1.0-TEST.zip",
+    "size": 231292,
+    "sha256": "5482377b5726bda7b1acf591f92c05394876809154e3166e412ead0e890a0f83"
   }
 ]
