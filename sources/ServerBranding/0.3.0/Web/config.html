@@ -1,0 +1,440 @@
+<div id="ServerBrandingPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+    <style>
+        #ServerBrandingPage .sb-wrap { max-width: 860px; margin: 0 auto; padding-bottom: 2rem; }
+        #ServerBrandingPage .sb-card { padding: 1.15rem; margin: 1rem 0; border: 1px solid rgba(160,160,160,.28); border-radius: 12px; }
+        #ServerBrandingPage .sb-card h2 { font-size: 1.16rem; margin: 0 0 .85rem; }
+        #ServerBrandingPage .sb-status { padding: .8rem 1rem; border-radius: 8px; background: rgba(130,130,130,.14); margin: 1rem 0; }
+        #ServerBrandingPage .sb-status[data-kind="success"] { border-left: 4px solid #5DC3AC; }
+        #ServerBrandingPage .sb-status[data-kind="error"] { border-left: 4px solid #E67575; }
+        #ServerBrandingPage .sb-colors { display:grid; gap:1rem; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); }
+        #ServerBrandingPage .sb-color { display:flex; align-items:center; gap:.75rem; }
+        #ServerBrandingPage .sb-color input[type="color"] { width:3.3rem; height:2.6rem; padding:2px; background:transparent; border:1px solid #7d7a86; border-radius:6px; cursor:pointer; }
+        #ServerBrandingPage .sb-sample { background:var(--sb-sample-accent,#805487); color:var(--sb-sample-text,#fff); border:0; border-radius:8px; padding:.7rem; font-weight:600; text-align:center; }
+        #ServerBrandingPage .sb-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+        #ServerBrandingPage .sb-actions button { min-height:2.6rem; margin:0; }
+        #ServerBrandingPage .sb-help { font-size:.92em; opacity:.85; line-height:1.55; }
+        #ServerBrandingPage .sb-range { width:100%; box-sizing:border-box; accent-color:#805487; margin:.5rem 0 0; }
+        #ServerBrandingPage .sb-grid { display:grid; gap:1.15rem 1.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); margin-top:1rem; }
+        #ServerBrandingPage .sb-field { min-width:0; }
+        #ServerBrandingPage .sb-field label { display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; }
+        #ServerBrandingPage .sb-field output { font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600; }
+        #ServerBrandingPage .sb-field select { display:block; width:100%; box-sizing:border-box; padding:.65rem; border-radius:6px; margin-top:.5rem; color:inherit; background:#28282e; border:1px solid #7d7a86; }
+        #ServerBrandingPage .sb-field select option { color:#fff; background:#28282e; }
+        #ServerBrandingPage .sb-field select { color:#fff; }
+        #ServerBrandingPage .sb-range:disabled { opacity:.45; }
+        #ServerBrandingPage details { margin-top:1rem; }
+        #ServerBrandingPage summary { cursor:pointer; font-weight:600; }
+        #ServerBrandingPage li { margin:.4rem 0; }
+        #ServerBrandingPage .sb-image-panel { margin:.8rem 0 1rem; }
+        #ServerBrandingPage .sb-image-panel [hidden] { display:none !important; }
+        #ServerBrandingPage .sb-image-panel img { display:block; max-width:100%; max-height:150px; object-fit:contain; margin:.6rem 0; border-radius:6px; background:#25252d; }
+        #ServerBrandingPage .sb-image-panel input[type=url] { width:100%; box-sizing:border-box; padding:.7rem; margin:.4rem 0; color:inherit; background:transparent; border:1px solid #888; border-radius:6px; }
+        #ServerBrandingPage .sb-image-panel input[type=file] { max-width:100%; }
+    </style>
+    <div data-role="content" class="content-primary">
+        <div class="sb-wrap">
+            <h1>Server Branding</h1>
+            <p class="sb-help">Personnalisez la page de connexion web sans changer l’authentification.</p>
+            <div class="sb-status" id="sbState" role="status" aria-live="polite">Chargement…</div>
+            <form id="sbForm">
+                <fieldset id="sbSettings" disabled style="border:0;padding:0;margin:0;min-width:0">
+                    <section class="sb-card">
+                        <h2>Identité et accueil</h2>
+                        <div class="inputContainer">
+                            <input is="emby-input" id="sbTitle" type="text" label="Nom affiché sur la connexion" maxlength="80" required />
+                        </div>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbShowTitle"><span>Afficher le nom du serveur (désactiver si le logo contient déjà le nom)</span></label>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbShowWelcome"><span>Afficher le message de bienvenue</span></label>
+                        <div class="inputContainer">
+                            <input is="emby-input" id="sbWelcomeText" type="text" label="Message de bienvenue personnalisé" maxlength="120" placeholder="Laisser vide pour le texte natif de Jellyfin">
+                        </div>
+                        <div class="sb-field sb-image-panel" id="sbLogoPanel">
+                            <label for="sbLogoSource">Source du logo</label>
+                            <select id="sbLogoSource">
+                                <option value="plugin">Plugin Custom Logo</option>
+                                <option value="upload">Importer une image</option>
+                                <option value="cached">URL Web (copie locale)</option>
+                                <option value="direct">URL Web (chargement direct)</option>
+                                <option value="none">Aucune image</option>
+                            </select>
+                            <div id="sbLogoUploadPanel" hidden>
+                                <input id="sbLogoFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Importer une image">
+                                <button is="emby-button" type="button" class="raised" id="sbLogoRemoveUpload">Supprimer l’image importée</button>
+                            </div>
+                            <div id="sbLogoCachePanel" hidden>
+                                <label for="sbLogoWebUrl">URL HTTPS à copier</label>
+                                <input id="sbLogoWebUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbLogoFetch">Télécharger / actualiser</button>
+                                <button is="emby-button" type="button" class="raised" id="sbLogoRemoveCache">Supprimer la copie</button>
+                                <p class="sb-help">La copie est effectuée depuis le navigateur administrateur. Si le site bloque les téléchargements externes (CORS), importez le fichier manuellement.</p>
+                            </div>
+                            <div id="sbLogoDirectPanel" hidden>
+                                <label for="sbLogoDirectUrl">URL HTTPS de l’image</label>
+                                <input id="sbLogoDirectUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbLogoPreviewDirect">Vérifier l’image</button>
+                                <p class="sb-help">Le client charge l’image depuis ce site externe, qui peut voir son adresse IP. L’image peut être indisponible ou bloquée par le navigateur.</p>
+                            </div>
+                            <p id="sbLogoImageStatus" class="sb-help" role="status" aria-live="polite"></p>
+                            <img id="sbLogoImagePreview" alt="Aperçu de l’image sélectionnée" referrerpolicy="no-referrer" hidden>
+                        </div>
+                        <div class="sb-field">
+                            <label for="sbLogoHeight">Hauteur du logo <output id="sbLogoHeightText" for="sbLogoHeight">88 px</output></label>
+                            <input id="sbLogoHeight" class="sb-range" type="range" min="48" max="180" step="1" value="88">
+                        </div>
+                    </section>
+                    <section class="sb-card">
+                        <h2>Arrière-plan</h2>
+                        <div class="sb-field sb-image-panel" id="sbBackgroundPanel">
+                            <label for="sbBackgroundSource">Source de l’arrière-plan</label>
+                            <select id="sbBackgroundSource">
+                                <option value="native">Image native Jellyfin (Slogan)</option>
+                                <option value="upload">Importer une image</option>
+                                <option value="cached">URL Web (copie locale)</option>
+                                <option value="direct">URL Web (chargement direct)</option>
+                                <option value="none">Aucune image</option>
+                            </select>
+                            <div id="sbBackgroundUploadPanel" hidden>
+                                <input id="sbBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Importer une image">
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundRemoveUpload">Supprimer l’image importée</button>
+                            </div>
+                            <div id="sbBackgroundCachePanel" hidden>
+                                <label for="sbBackgroundWebUrl">URL HTTPS à copier</label>
+                                <input id="sbBackgroundWebUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundFetch">Télécharger / actualiser</button>
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundRemoveCache">Supprimer la copie</button>
+                                <p class="sb-help">La copie est effectuée depuis le navigateur administrateur. Si le site bloque les téléchargements externes (CORS), importez le fichier manuellement.</p>
+                            </div>
+                            <div id="sbBackgroundDirectPanel" hidden>
+                                <label for="sbBackgroundDirectUrl">URL HTTPS de l’image</label>
+                                <input id="sbBackgroundDirectUrl" type="url" placeholder="https://…" maxlength="2048">
+                                <button is="emby-button" type="button" class="raised" id="sbBackgroundPreviewDirect">Vérifier l’image</button>
+                                <p class="sb-help">Le client charge l’image depuis ce site externe, qui peut voir son adresse IP. L’image peut être indisponible ou bloquée par le navigateur.</p>
+                            </div>
+                            <p id="sbBackgroundImageStatus" class="sb-help" role="status" aria-live="polite"></p>
+                            <img id="sbBackgroundImagePreview" alt="Aperçu de l’image sélectionnée" referrerpolicy="no-referrer" hidden>
+                        </div>
+                        <div class="sb-field">
+                            <label for="sbBackgroundColor">Couleur de fond (également utilisée en cas d’image indisponible)</label>
+                            <input type="color" id="sbBackgroundColor" value="#10101b">
+                        </div>
+                        <p class="sb-help" id="sbSources" role="status">Vérification des sources…</p>
+                        <div class="sb-grid">
+                            <div class="sb-field">
+                                <label for="sbBrightness">Luminosité <output id="sbBrightnessText" for="sbBrightness">100 %</output></label>
+                                <input id="sbBrightness" class="sb-range" type="range" min="30" max="130" step="1" value="100">
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbBlur">Flou <output id="sbBlurText" for="sbBlur">0 px</output></label>
+                                <input id="sbBlur" class="sb-range" type="range" min="0" max="20" step="1" value="0">
+                            </div>
+                        </div>
+                    </section>
+                    <section class="sb-card">
+                        <h2>Formulaire</h2>
+                        <div class="sb-grid">
+                            <div class="sb-field">
+                                <label for="sbAlignment">Position</label>
+                                <select id="sbAlignment">
+                                    <option value="left">Gauche</option>
+                                    <option value="center" selected>Centre</option>
+                                    <option value="right">Droite</option>
+                                </select>
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbWidth">Largeur maximale <output id="sbWidthText" for="sbWidth">430 px</output></label>
+                                <input id="sbWidth" class="sb-range" type="range" min="340" max="620" step="1" value="430">
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbRadius">Arrondi du cadre <output id="sbRadiusText" for="sbRadius">22 px</output></label>
+                                <input id="sbRadius" class="sb-range" type="range" min="0" max="40" step="1" value="22">
+                            </div>
+                            <div class="sb-field">
+                                <label for="sbOpacity">Opacité du cadre <output id="sbOpacityText" for="sbOpacity">91 %</output></label>
+                                <input id="sbOpacity" class="sb-range" type="range" min="75" max="100" step="1" value="91">
+                            </div>
+                        </div>
+                        <p class="sb-help">Sur un petit écran, le formulaire est recentré et la largeur s’adapte à l’espace disponible.</p>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbAnimation"><span>Animation discrète à l’apparition du formulaire</span></label>
+                        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="sbCompactSecondary"><span>Afficher les actions secondaires en mode compact</span></label>
+                        <p class="sb-help">Connexion rapide, mot de passe oublié et changement de serveur restent accessibles lorsqu’ils sont proposés par Jellyfin.</p>
+                        <div class="sb-colors">
+                            <div>
+                                <label for="sbAccent">Couleur principale</label>
+                                <div class="sb-color"><input id="sbAccent" type="color" value="#805487"><span id="sbAccentText"></span></div>
+                            </div>
+                            <div>
+                                <label for="sbFocus">Couleur du focus</label>
+                                <div class="sb-color"><input id="sbFocus" type="color" value="#5DC3AC"><span id="sbFocusText"></span></div>
+                            </div>
+                        </div>
+                        <div style="margin-top:1rem" class="sb-sample" id="sbSample" aria-hidden="true">Se connecter</div>
+                        <p class="sb-help">Aperçu de la couleur du bouton natif.</p>
+                    </section>
+                    <div class="sb-actions">
+                        <button is="emby-button" type="submit" class="raised button-submit"><span>Appliquer et activer</span></button>
+                        <button is="emby-button" type="button" class="raised" id="sbDefaults"><span>Réglages d’origine</span></button>
+                    </div>
+                </fieldset>
+            </form>
+            <button is="emby-button" type="button" class="raised" id="sbDisable" disabled style="margin-top:.75rem"><span>Désactiver la personnalisation</span></button>
+            <section class="sb-card">
+                <h2>Connexion avec Bonfire</h2>
+                <p class="sb-help">Pour obtenir directement le formulaire identifiant / mot de passe, masquez les comptes dans l’écran de connexion via les paramètres natifs de chaque utilisateur Jellyfin. Server Branding ne modifie aucun compte. Bonfire continue à sélectionner les profils après connexion.</p>
+                <p class="sb-help">Si des comptes restent visibles, le sélecteur natif et la connexion manuelle restent accessibles. La connexion rapide, l’option « Se souvenir de moi » et la récupération du mot de passe ne sont pas modifiées.</p>
+                <details>
+                    <summary>Retour à l’interface native</summary>
+                    <p class="sb-help">Le bouton Désactiver retire uniquement le bloc CSS de Server Branding. Le reste de votre CSS est conservé. Si le plugin a été désactivé dans le catalogue, réactivez-le pour utiliser ce bouton, ou retirez le bloc entre les commentaires Server Branding: BEGIN et Server Branding: END dans Tableau de bord → Slogan.</p>
+                    <p class="sb-help">Testez dans une fenêtre privée, en gardant cette page administrateur ouverte.</p>
+                </details>
+            </section>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            'use strict';
+            const page = document.getElementById('ServerBrandingPage');
+            if (!page || page.dataset.sbBound === 'true') return;
+            page.dataset.sbBound = 'true';
+            const id = 'e721b653-574a-4929-b0d7-f1873fd5f742';
+            const $ = name => page.querySelector('#' + name);
+            const defaults = Object.freeze({Enabled:false, Title:'Le Sanctuaire du Dragon', Accent:'#805487', Focus:'#5DC3AC', ShowTitle:true, ShowLogo:true, ShowBackground:true, PanelOpacity:91, LogoHeight:88, BackgroundBrightness:100, BackgroundBlur:0, PanelAlignment:'center', PanelWidth:430, PanelRadius:22, ShowWelcome:true, WelcomeText:'', EntranceAnimation:false, CompactSecondaryActions:true, LogoSource:'', BackgroundSource:'', LogoUpload:'', BackgroundUpload:'', LogoWebCopy:'', BackgroundWebCopy:'', LogoWebUrl:'', BackgroundWebUrl:'', LogoDirectUrl:'', BackgroundDirectUrl:'', BackgroundColor:'#10101B'});
+            const ranges = Object.freeze([
+                ['sbLogoHeight','LogoHeight','px'],
+                ['sbBrightness','BackgroundBrightness','%'],
+                ['sbBlur','BackgroundBlur','px'],
+                ['sbWidth','PanelWidth','px'],
+                ['sbRadius','PanelRadius','px'],
+                ['sbOpacity','PanelOpacity','%']
+            ]);
+            const imageKinds = ['Logo','Background'];
+            let media = {};
+            let current = null;
+            let busy = false;
+            function status(message, kind) {
+                $('sbState').textContent = message;
+                $('sbState').dataset.kind = kind || '';
+            }
+            function reflect() {
+                const accent = $('sbAccent').value.toUpperCase();
+                $('sbAccentText').textContent = accent;
+                $('sbFocusText').textContent = $('sbFocus').value.toUpperCase();
+                ranges.forEach(([name, , unit]) => { $(name + 'Text').textContent = $(name).value + ' ' + unit; });
+                $('sbLogoHeight').disabled = $('sbLogoSource').value === 'none';
+                $('sbBrightness').disabled = $('sbBackgroundSource').value === 'none';
+                $('sbBlur').disabled = $('sbBackgroundSource').value === 'none';
+                $('sbWelcomeText').disabled = !$('sbShowWelcome').checked;
+                const channels = [1,3,5].map(i => {
+                    const value = parseInt(accent.slice(i,i+2),16)/255;
+                    return value <= .04045 ? value/12.92 : Math.pow((value+.055)/1.055,2.4);
+                });
+                $('sbSample').style.setProperty('--sb-sample-accent', accent);
+                $('sbSample').style.setProperty('--sb-sample-text', .2126*channels[0]+.7152*channels[1]+.0722*channels[2]>.179?'#000':'#fff');
+            }
+            function fill(config) {
+                $('sbTitle').value = config.Title || defaults.Title;
+                $('sbAccent').value = /^#[0-9a-f]{6}$/i.test(config.Accent || '') ? config.Accent : defaults.Accent;
+                $('sbFocus').value = /^#[0-9a-f]{6}$/i.test(config.Focus || '') ? config.Focus : defaults.Focus;
+                $('sbShowTitle').checked = config.ShowTitle !== false;
+                media = {};
+                for (const kind of imageKinds) {
+                    const native = kind === 'Logo' ? 'plugin' : 'native';
+                    const requested = config[kind+'Source'];
+                    $('sb'+kind+'Source').value = [native,'upload','cached','direct','none'].includes(requested) ? requested : (config['Show'+kind] === false ? 'none' : native);
+                    for (const key of ['Upload','WebCopy','WebUrl','DirectUrl']) media[kind+key] = typeof config[kind+key] === 'string' ? config[kind+key] : '';
+                    $('sb'+kind+'WebUrl').value = media[kind+'WebUrl'];
+                    $('sb'+kind+'DirectUrl').value = media[kind+'DirectUrl'];
+                    $('sb'+kind+'File').value = '';
+                    reflectImage(kind);
+                }
+                $('sbBackgroundColor').value = /^#[0-9a-f]{6}$/i.test(config.BackgroundColor || '') ? config.BackgroundColor : defaults.BackgroundColor;
+                $('sbShowWelcome').checked = config.ShowWelcome !== false;
+                $('sbWelcomeText').value = typeof config.WelcomeText === 'string' ? config.WelcomeText : defaults.WelcomeText;
+                $('sbAlignment').value = ['left','center','right'].includes(config.PanelAlignment) ? config.PanelAlignment : defaults.PanelAlignment;
+                $('sbAnimation').checked = config.EntranceAnimation === true;
+                $('sbCompactSecondary').checked = config.CompactSecondaryActions !== false;
+                ranges.forEach(([name, key]) => {
+                    const el = $(name);
+                    const value = config[key];
+                    el.value = Number.isInteger(value) && value >= Number(el.min) && value <= Number(el.max) ? value : defaults[key];
+                });
+                reflect();
+            }
+            function settings(enabled) {
+                const config = {
+                    Enabled:enabled,Title:$('sbTitle').value.trim(),Accent:$('sbAccent').value.toUpperCase(),Focus:$('sbFocus').value.toUpperCase(),
+                    ShowTitle:$('sbShowTitle').checked,ShowLogo:$('sbLogoSource').value!=='none',ShowBackground:$('sbBackgroundSource').value!=='none',
+                    LogoSource:$('sbLogoSource').value,BackgroundSource:$('sbBackgroundSource').value,BackgroundColor:$('sbBackgroundColor').value.toUpperCase(),
+                    ShowWelcome:$('sbShowWelcome').checked,WelcomeText:$('sbWelcomeText').value.trim(),
+                    PanelAlignment:$('sbAlignment').value,EntranceAnimation:$('sbAnimation').checked,
+                    CompactSecondaryActions:$('sbCompactSecondary').checked
+                };
+                for (const kind of imageKinds) {
+                    config[kind+'Upload'] = media[kind+'Upload'];
+                    config[kind+'WebCopy'] = media[kind+'WebCopy'];
+                    config[kind+'WebUrl'] = media[kind+'WebUrl'];
+                    config[kind+'DirectUrl'] = $('sb'+kind+'DirectUrl').value.trim();
+                }
+                ranges.forEach(([name,key]) => { config[key] = Number($(name).value); });
+                return config;
+            }
+            function lock(value) {
+                busy = value;
+                $('sbSettings').disabled = value || !current;
+                $('sbDisable').disabled = value || !current;
+            }
+            function sourceStatus(branding) {
+                const hasLogo = !!getComputedStyle(document.documentElement).getPropertyValue('--customlogo-image').trim();
+                const logo = $('sbLogoSource').value === 'plugin' ? (hasLogo ? 'Logo Custom Logo détecté.' : 'Logo Custom Logo non détecté.') : '';
+                const background = $('sbBackgroundSource').value === 'native' ? (branding && branding.SplashscreenEnabled ? 'Image de démarrage Jellyfin activée.' : 'Image de démarrage non activée ou état indisponible.') : '';
+                $('sbSources').textContent = [logo,background].filter(Boolean).join(' ');
+            }
+            function imageStatus(kind, msg) { $('sb'+kind+'ImageStatus').textContent = msg; }
+            function preview(kind, url) {
+                const img = $('sb'+kind+'ImagePreview');
+                img.hidden = !url;
+                if (url) img.src = url; else img.removeAttribute('src');
+            }
+            function reflectImage(kind) {
+                const base = 'sb'+kind, mode = $(base+'Source').value;
+                $(base+'UploadPanel').hidden = mode !== 'upload';
+                $(base+'CachePanel').hidden = mode !== 'cached';
+                $(base+'DirectPanel').hidden = mode !== 'direct';
+                // Keep hidden URL fields out of browser form validation.
+                $(base+'WebUrl').disabled = mode !== 'cached';
+                $(base+'DirectUrl').disabled = mode !== 'direct';
+                const data = mode === 'upload' ? media[kind+'Upload'] : mode === 'cached' ? media[kind+'WebCopy'] : '';
+                preview(kind, data || '');
+                if (mode === 'upload' || mode === 'cached') imageStatus(kind,data ? 'Image conservée. Appliquer pour utiliser cette source.' : 'Aucune image enregistrée.');
+                else if (mode === 'direct') imageStatus(kind,'Utilisez Vérifier l’image pour tester l’URL.');
+                else imageStatus(kind,'');
+            }
+            function httpsUrl(value) {
+                const parsed = new URL(value.trim());
+                if (parsed.protocol !== 'https:' || parsed.username || parsed.password || value.length > 2048) throw new Error('URL HTTPS sans identifiants requise.');
+                return parsed.href;
+            }
+            async function raster(blob, kind) {
+                if (!blob.size || blob.size > 15*1024*1024) throw new Error('Fichier vide ou supérieur à 15 Mo.');
+                const h = new Uint8Array(await blob.slice(0,12).arrayBuffer());
+                const png = h.length >= 12 && [137,80,78,71,13,10,26,10].every((v,i)=>h[i]===v);
+                const jpg = h[0]===255 && h[1]===216 && h[2]===255;
+                const webp = h.length>=12 && String.fromCharCode(...h.slice(0,4))==='RIFF' && String.fromCharCode(...h.slice(8,12))==='WEBP';
+                if (!png && !jpg && !webp) throw new Error('Formats acceptés : PNG, JPEG, WebP.');
+                const bitmap = await createImageBitmap(blob);
+                try {
+                    const max = kind==='Logo' ? 800 : 1920;
+                    if (!bitmap.width || !bitmap.height || bitmap.width*bitmap.height > 60e6) throw new Error('Dimensions trop importantes.');
+                    const scale = Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1,Math.round(bitmap.width*scale)); canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+                    const limit = kind==='Logo' ? 1024*1024 : 3*1024*1024;
+                    for (const quality of [.92,.8,.65,.5]) {
+                        const out = canvas.toDataURL('image/webp',quality);
+                        if (out.length <= Math.floor(limit/3)*4+22) return out;
+                    }
+                    throw new Error('Image trop volumineuse après compression.');
+                } finally { bitmap.close(); }
+            }
+            async function webBlob(url) {
+                const controller = new AbortController();
+                const timer = setTimeout(()=>controller.abort(),15000);
+                try {
+                    const res = await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal});
+                    if (!res.ok || !res.body) throw new Error('Image inaccessible.');
+                    const reader = res.body.getReader(), chunks=[];
+                    let size=0;
+                    while (true) {
+                        const {done,value}=await reader.read();
+                        if (done) break;
+                        size+=value.length;
+                        if(size>15*1024*1024) { await reader.cancel(); throw new Error('Image supérieure à 15 Mo.'); }
+                        chunks.push(value);
+                    }
+                    return new Blob(chunks);
+                } finally { clearTimeout(timer); }
+            }
+            async function importImage(kind, fromWeb, file) {
+                if (busy || !current) return;
+                lock(true); imageStatus(kind,'Traitement en cours…');
+                try {
+                    const url = fromWeb ? httpsUrl($('sb'+kind+'WebUrl').value) : '';
+                    const blob = fromWeb ? await webBlob(url) : file;
+                    if (!blob) return;
+                    const data = await raster(blob,kind);
+                    media[kind+(fromWeb?'WebCopy':'Upload')] = data;
+                    if (fromWeb) { media[kind+'WebUrl']=url; $('sb'+kind+'WebUrl').value=url; }
+                    reflectImage(kind);
+                } catch(e) { imageStatus(kind,'Import impossible : '+(e.message||'image inaccessible')+'. La copie précédente est conservée.'); }
+                finally { $('sb'+kind+'File').value=''; lock(false); }
+            }
+            for(const kind of imageKinds) {
+                const base='sb'+kind;
+                $(base+'Source').addEventListener('change',()=>{ reflectImage(kind); reflect(); sourceStatus(lastBranding); });
+                $(base+'File').addEventListener('change',()=>importImage(kind,false,$(base+'File').files[0]));
+                $(base+'Fetch').addEventListener('click',()=>importImage(kind,true));
+                $(base+'RemoveUpload').addEventListener('click',()=>{media[kind+'Upload']='';reflectImage(kind);});
+                $(base+'RemoveCache').addEventListener('click',()=>{media[kind+'WebCopy']='';media[kind+'WebUrl']='';$(base+'WebUrl').value='';reflectImage(kind);});
+                $(base+'PreviewDirect').addEventListener('click',()=>{
+                    try { preview(kind,httpsUrl($(base+'DirectUrl').value)); imageStatus(kind,'Vérification en cours…'); }
+                    catch(e) { preview(kind,'');imageStatus(kind,e.message); }
+                });
+                $(base+'ImagePreview').addEventListener('error',()=>{preview(kind,'');imageStatus(kind,'Image inaccessible ou illisible.');});
+                $(base+'ImagePreview').addEventListener('load',()=>{if($(base+'Source').value==='direct') imageStatus(kind,'Image accessible depuis ce navigateur.');});
+            }
+            let lastBranding = null;
+            async function cssStatus(config) {
+                try {
+                    const branding = await ApiClient.getJSON(ApiClient.getUrl('Branding/Configuration'));
+                    lastBranding = branding;
+                    sourceStatus(branding);
+                    const css = branding.CustomCss || '';
+                    const installed = css.includes('/* Server Branding: BEGIN */') && css.includes('/* Server Branding: END */');
+                    if (installed !== !!config.Enabled) status('Le CSS de Jellyfin et le réglage du plugin diffèrent. Appliquez ou désactivez pour les synchroniser.', 'error');
+                    else if (installed && !css.includes('/* Server Branding: CSS v5 */')) status('Ancienne version du thème détectée. Cliquez sur Appliquer et activer pour utiliser les nouveaux réglages.', 'error');
+                    else status(installed ? 'Personnalisation active. Testez dans une fenêtre privée.' : 'Personnalisation inactive. Le CSS existant n’a pas été modifié.', installed ? 'success' : '');
+                } catch {
+                    lastBranding = null;
+                    sourceStatus(null);
+                    status(config.Enabled ? 'Personnalisation configurée. Vérification du CSS indisponible.' : 'Personnalisation configurée comme inactive.', '');
+                }
+            }
+            async function load() {
+                if (busy) return;
+                lock(true);
+                status('Chargement…');
+                try {
+                    current = Object.assign({}, defaults, await ApiClient.getPluginConfiguration(id));
+                    fill(current);
+                    await cssStatus(current);
+                } catch {
+                    current = null;
+                    status('Impossible de charger la configuration. Vérifiez votre session administrateur et réessayez.', 'error');
+                } finally { lock(false); }
+            }
+            async function save(config) {
+                if (busy || !current) return;
+                lock(true);
+                status('Enregistrement…');
+                try {
+                    await ApiClient.updatePluginConfiguration(id, config);
+                    current = config;
+                    fill(current);
+                    sourceStatus(lastBranding);
+                    status(config.Enabled ? 'Personnalisation enregistrée. Ouvrez la connexion dans une fenêtre privée.' : 'Personnalisation retirée. Actualisez la page de connexion.', 'success');
+                } catch {
+                    status('Enregistrement impossible. Vérifiez le CSS personnalisé et les journaux de Jellyfin, puis réessayez.', 'error');
+                } finally { lock(false); }
+            }
+            $('sbForm').addEventListener('submit', event => { event.preventDefault(); if ($('sbForm').reportValidity()) save(settings(true)); });
+            $('sbDisable').addEventListener('click', () => save(Object.assign({}, current || defaults, {Enabled:false})));
+            $('sbDefaults').addEventListener('click', () => { fill(Object.assign({},defaults,media,{LogoDirectUrl:$('sbLogoDirectUrl').value,BackgroundDirectUrl:$('sbBackgroundDirectUrl').value})); sourceStatus(lastBranding); });
+            $('sbShowWelcome').addEventListener('change', reflect);
+            ['sbAccent','sbFocus', ...ranges.map(([name])=>name)].forEach(name => $(name).addEventListener('input', reflect));
+            page.addEventListener('viewshow', load);
+            page.addEventListener('pageshow', load);
+            load();
+        })();
+    </script>
+</div>

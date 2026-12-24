@@ -1,0 +1,8 @@
+Version 0.3.0 — sélecteurs d’images
+OK : syntaxe JavaScript du panneau administrateur et des deux scripts de test (node --check).
+OK : correspondance des marqueurs du générateur CSS, accolades, identifiants HTML uniques et références JS.
+OK : syntaxe XML des deux projets .NET.
+Tests ajoutés : migration, sources indépendantes, conservation des imports, URL HTTPS, rejet de formats non autorisés.
+Compilation et tests .NET : non exécutés, SDK .NET 10 absent.
+Tests navigateur : non exécutés, binaire Chromium absent.
+Aucun test sur un serveur Jellyfin réel.

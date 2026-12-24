@@ -1,0 +1,18 @@
+{
+  "guid": "e721b653-574a-4929-b0d7-f1873fd5f742",
+  "name": "Server Branding",
+  "version": "0.3.0.0",
+  "targetAbi": "12.4.0.0",
+  "owner": "floxiby",
+  "category": "General",
+  "overview": "Personnalisation visuelle de la connexion native Jellyfin",
+  "description": "Thème réversible de connexion avec configuration administrateur. Aucun changement de l’authentification.",
+  "changelog": "0.3.0 TEST : ergonomie mobile et petits écrans, actions secondaires compactes, lisibilité, focus clavier et présentation des erreurs natives. Deux sélecteurs indépendants pour logo et fond : sources natives, upload, copie Web, URL directe ou aucune.",
+  "timestamp": "2026-12-24T15:00:00Z",
+  "status": "Active",
+  "autoUpdate": false,
+  "imagePath": "image.png",
+  "assemblies": [
+    "Jellyfin.Plugin.ServerBranding.dll"
+  ]
+}
