@@ -135,6 +135,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/ServerBranding.png",
     "versions": [
       {
+        "version": "0.3.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.3.0.0/ServerBranding-0.3.0-TEST.zip",
+        "checksum": "a9d2005f03d952dad28dd5896d04e5b9",
+        "timestamp": "2026-12-24T15:00:00Z",
+        "changelog": "0.3.0 TEST : ergonomie mobile et petits écrans, actions secondaires compactes, lisibilité, focus clavier et présentation des erreurs natives. Deux sélecteurs indépendants pour logo et fond : sources natives, upload, copie Web, URL directe ou aucune."
+      },
+      {
         "version": "0.2.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.2.0.0/ServerBranding-0.2.0-TEST.zip",
