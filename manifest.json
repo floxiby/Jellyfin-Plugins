@@ -6,7 +6,7 @@
     "description": "Hover cards with metadata, local and remote trailers, and an administrator trailer audit.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/HoverPreview-Jellyfin/main/thumb.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/HoverPreview.png",
     "versions": [
       {
         "version": "1.1.0.0",
@@ -25,7 +25,7 @@
     "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
     "owner": "floxiby",
     "category": "Maintenance",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/LibraryQuality-Jellyfin/main/thumb.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/LibraryQuality.png",
     "versions": [
       {
         "version": "1.0.0.0",
@@ -44,7 +44,7 @@
     "description": "Demandes, votes, recherche IMDb (OMDb) et TMDB simultanée, signalements de contenus et globaux, traitement et statistiques administrateur. Dépendances : Plugin Pages et JavaScript Injector.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/MediaSupport-Jellyfin/main/thumb.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/MediaSupport.png",
     "versions": [
       {
         "version": "0.6.1.0",
@@ -63,7 +63,7 @@
     "description": "Studio Collections brings custom studio groups as a Home Screen Sections section on your Jellyfin home screen. Combine multiple production studios into a single card, customize logos and hover videos with daily gradient colors, and browse movies and series using native Jellyfin navigation. Optional per-user counts, daily random ordering and hiding empty groups respect accessible library content. Administrators can reorder groups, import and export settings, and download a ZIP backup of saved configuration and local media. Developed by floxiby. Requires Home Screen Sections 3.0.4.0, JavaScript Injector and Jellyfin 12.4.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/StudioCollections-Jellyfin/main/thumb.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/StudioCollections.png",
     "versions": [
       {
         "version": "1.1.0.0",
@@ -82,7 +82,7 @@
     "description": "Masquage personnel, retrait de Continuer à regarder et À suivre sans perte de progression, et informations de visionnage.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/WatchControl-Jellyfin/main/thumb.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchControl.png",
     "versions": [
       {
         "version": "1.0.0.0",
@@ -120,6 +120,7 @@
     "description": "Bilans semestriels et annuels personnalisés, statistiques et histoires animées, récapitulatifs PNG et bilan collectif. Version de test. Développé par floxiby.",
     "owner": "floxiby",
     "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchingWrapped.png",
     "versions": [
       {
         "version": "0.1.10.0",
