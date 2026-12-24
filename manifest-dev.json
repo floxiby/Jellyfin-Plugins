@@ -116,6 +116,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/ServerBranding.png",
     "versions": [
       {
+        "version": "0.2.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.2.0.0/ServerBranding-0.2.0-TEST.zip",
+        "checksum": "1346399a6f44827d1abc6cb7dd1b64e7",
+        "timestamp": "2026-12-24T13:30:00Z",
+        "changelog": "0.2.0 TEST : taille du logo, luminosité et flou du fond, position, largeur et arrondi du formulaire, texte de bienvenue facultatif et animation désactivable."
+      },
+      {
         "version": "0.1.1.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.1.1.0/ServerBranding-0.1.1-TEST.zip",
