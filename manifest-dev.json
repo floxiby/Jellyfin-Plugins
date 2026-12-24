@@ -135,6 +135,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/ServerBranding.png",
     "versions": [
       {
+        "version": "0.4.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.4.0.0/ServerBranding-0.4.0-TEST.zip",
+        "checksum": "d45f5068059a36faaccc35c771e26133",
+        "timestamp": "2026-12-24T20:00:00Z",
+        "changelog": "0.4.0 TEST : éditeur visuel en temps réel, simulations ordinateur/tablette/smartphone, trois modèles d’apparence et import/export JSON des réglages et des images."
+      },
+      {
         "version": "0.3.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.3.0.0/ServerBranding-0.3.0-TEST.zip",
