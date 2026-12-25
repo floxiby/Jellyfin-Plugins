@@ -1,41 +1,46 @@
-# Jellyfin Plugins — floxiby
+# Dragon — Jellyfin Plugins
 
-Catalogue de distribution des plugins Jellyfin du Sanctuaire du Dragon. Les dépôts de code source restent indépendants.
+Catalogue commun de distribution des plugins Jellyfin du Sanctuaire du Dragon.
 
 ## Ajouter à Jellyfin
 
-Dans **Tableau de bord → Plugins → Dépôts**, ajouter le catalogue souhaité :
+Dans **Tableau de bord → Plugins → Dépôts**, conserver un seul dépôt :
 
-| Canal | URL |
-| --- | --- |
-| RELEASE (versions approuvées) | https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/manifest.json |
-| DEV (dernières versions et versions RELEASE) | https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/manifest-dev.json |
+- Nom : Dragon
+- URL : https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/manifest.json
 
-Utiliser de préférence un seul de ces deux canaux à la fois sur un serveur. Le canal DEV peut proposer des mises à jour non encore validées en utilisation réelle. Un redémarrage peut être requis ; désactiver DEV ne rétrograde pas automatiquement un plugin déjà installé.
+L'ancien manifeste DEV est retiré. Supprimer son URL de la configuration Jellyfin si elle était enregistrée. Le catalogue unique contient les versions de test et stables. Désactiver les mises à jour automatiques des plugins Dragon si l'on souhaite choisir manuellement une version stable : le numéro le plus élevé peut être une version DEV. Changer de version peut nécessiter un redémarrage ; un retour arrière peut nécessiter une configuration compatible ou une sauvegarde.
 
-## Versions initiales
+## Convention commune
 
-| Plugin | DEV | RELEASE |
+- Nom affiché : `[Dragon] Nom du plugin`. Conserver le GUID, le nom de DLL et les fichiers de configuration ; appliquer le préfixe également dans les prochaines compilations.
+- RELEASE : `X.0.0.0` (X entier positif).
+- DEV : versions intermédiaires, ex. `1.1.0.0`, `1.2.0.0`, puis `2.0.0.0` pour la prochaine RELEASE. Avant la première RELEASE, utiliser `0.x.y.z`.
+- Chaque changelog indique `[RELEASE]` ou `[DEV]`. Les versions antérieures à la migration sont explicitement marquées `[RELEASE historique]` ou `[DEV historique]` selon leur canal d'origine ; leur numéro n'est pas modifié, même s'il ne suit pas la nouvelle règle.
+- Ne jamais écraser une version publiée. Une nouvelle RELEASE doit être compilée avec son propre numéro de version, validée et testée avant publication.
+
+## Versions au moment de la migration
+
+| Plugin | Dernière disponible | Dernière RELEASE historique |
 | --- | --- | --- |
-| Collection Shuffle | 1.0.0 | — |
-| Hover Preview | 1.2.0 | 1.1.0 |
-| Library Quality | 1.0.1 | 1.0.0 |
-| Media Support | 1.0.0 | 0.6.1 |
-| Studio Collections | 1.2.0 | 1.1.0 |
-| Watch Control | 1.0.0 | 1.0.0 |
-| Watch Finder | 1.1.0 | 0.1.4 |
-| Watching Wrapped | 0.1.10 | 0.1.10 |
+| [Dragon] Avatar Sync | 0.1.0.0 | — |
+| [Dragon] Collection Shuffle | 1.0.0.0 | — |
+| [Dragon] Hover Preview | 1.2.0.0 | 1.1.0.0 |
+| [Dragon] Library Quality | 1.1.0.0 | 1.0.0.0 |
+| [Dragon] Media Support | 1.0.0.0 | 0.6.1.0 |
+| [Dragon] Server Branding | 0.4.0.0 | — |
+| [Dragon] Studio Collections | 1.2.0.0 | 1.1.0.0 |
+| [Dragon] Watch Control | 1.0.0.0 | 1.0.0.0 |
+| [Dragon] Watch Finder | 1.1.0.0 | 0.1.4.0 |
+| [Dragon] Watching Wrapped | 0.1.10.0 | 0.1.10.0 |
 
-Les packages ciblent Jellyfin 12.4.0.0 (ABI), conformément aux métadonnées de leurs versions. Certaines fonctionnalités nécessitent JavaScript Injector, Plugin Pages ou Home Screen Sections selon le plugin.
+## Publication
 
-## Gestion des versions
+- Le fichier de référence est `manifest.json`, une entrée par GUID avec toutes les versions disponibles. Ne plus publier vers `manifest-dev.json`.
+- Les archives sont conservées à l'identique. Les anciennes archives hébergées dans des releases des dépôts individuels restent référencées ; ces dépôts ne doivent pas être supprimés tant que leurs archives n'ont pas été migrées.
+- Les nouveaux packages sont hébergés dans `packages/<plugin>/<version>/`. Le checksum du manifeste est le MD5 de l'archive ; `checksums.json` conserve aussi les SHA-256 des fichiers hébergés ici.
+- Mettre à jour le catalogue par GUID et ajouter la nouvelle version sans supprimer les anciennes. Préserver les logos du dossier `images/`.
+- L'ancien workflow Library Quality, lié à une révision historique, est manuel et refuse de republier une version existante.
+- Vérifier l'ABI Jellyfin cible et les dépendances avant chaque publication.
 
-- `manifest.json` : seulement les versions explicitement approuvées pour RELEASE.
-- `manifest-dev.json` : versions DEV les plus récentes et versions RELEASE de repli.
-- Les archives déjà présentes dans une release de leur dépôt source sont référencées par URL ; les archives de test pas encore publiées sont hébergées ici dans `packages/<plugin>/<version>/`, sans recompilation.
-- Les archives sont conservées à l'identique ; ne jamais remplacer le contenu d'une version déjà publiée. Les versions de Jellyfin sont indiquées sous forme numérique à quatre composants.
-- Le champ `checksum` de chaque entrée est le MD5 de l'archive pour Jellyfin. `checksums.json` enregistre en plus les SHA-256 des archives hébergées dans ce dépôt.
-- La promotion vers RELEASE consiste à ajouter l'entrée exacte DEV validée au manifeste RELEASE, sans reconstruire ni modifier le ZIP. Une nouvelle version doit d'abord être vérifiée et testée.
-- Les versions approuvées peuvent conserver le suffixe TEST dans leur nom de fichier d'origine ; il ne détermine pas leur canal.
-
-Les versions incorporées initialement dans le catalogue RELEASE ont été sélectionnées par le mainteneur. Cette sélection ne modifie pas le statut des releases dans les dépôts source.
+Les anciennes versions utilisent leurs métadonnées et noms internes d'origine. Le préfixe est appliqué dans le catalogue ; l'affichage dans la liste des plugins installés sera aligné lors des prochaines compilations.

@@ -1,14 +1,10 @@
-name: Publish Library Quality DEV
+name: Publish Library Quality (manual)
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/library-quality-dev.yml'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: jellyfin-dev-catalog
+  group: jellyfin-unified-catalog
   cancel-in-progress: false
 jobs:
   publish:
@@ -27,6 +23,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Refuse to overwrite published version
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          meta = json.loads(Path('.library-quality-source/meta.json').read_text())
+          catalog = json.loads(Path('manifest.json').read_text())
+          entry = next(p for p in catalog if p['guid'] == meta['guid'])
+          if any(v['version'] == meta['version'] for v in entry['versions']):
+              raise SystemExit('Version already published; update source ref and version before publishing.')
+          PY
       - name: Compile and test
         working-directory: .library-quality-source
         run: |
@@ -37,7 +44,7 @@ jobs:
           node ui/build.cjs --check
           npm ci
           npm test
-      - name: Package and prepare DEV catalog
+      - name: Package and prepare unified catalog
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -48,6 +55,11 @@ jobs:
           version = meta['version']
           assert version == '1.1.0.0'
           archive = Path('packages/LibraryQuality') / version / 'LibraryQuality-1.1.0-TEST.zip'
+          manifest = Path('manifest.json')
+          catalog = json.loads(manifest.read_text())
+          entry = next(p for p in catalog if p['guid'] == meta['guid'])
+          assert not archive.exists(), 'Refusing to overwrite existing archive'
+          assert not any(v['version'] == version for v in entry['versions']), 'Version already published'
           archive.parent.mkdir(parents=True, exist_ok=True)
           with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as z:
               for name in ['meta.json','icon.png','thumb.png','LICENSE','README.fr.md']:
@@ -56,10 +68,8 @@ jobs:
           data = archive.read_bytes()
           with zipfile.ZipFile(archive) as z:
               assert z.testzip() is None
-          manifest = Path('manifest-dev.json')
-          catalog = json.loads(manifest.read_text())
-          entry = next(p for p in catalog if p['guid'] == meta['guid'])
-          entry['versions'] = [dict(version=version, changelog=meta['changelog'], targetAbi=meta['targetAbi'],
+          channel = 'RELEASE' if int(version.split('.')[0]) > 0 and version.split('.')[1:] == ['0','0','0'] else 'DEV'
+          entry['versions'] = [dict(version=version, changelog=f'[{channel}] {meta["changelog"]}', targetAbi=meta['targetAbi'],
              sourceUrl='https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/' + archive.as_posix(),
              checksum=hashlib.md5(data).hexdigest(), timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat())] + [
              v for v in entry['versions'] if v['version'] != version]
@@ -74,12 +84,12 @@ jobs:
         with:
           name: LibraryQuality-1.1.0-TEST
           path: packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip
-      - name: Publish only DEV
+      - name: Publish to unified catalog
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest-dev.json checksums.json packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip
+          git add manifest.json checksums.json packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip
           git diff --cached --quiet && exit 0
-          git commit -m "Publish Library Quality 1.1.0 to DEV"
+          git commit -m "Publish Library Quality to unified catalog"
           git push origin HEAD:main
