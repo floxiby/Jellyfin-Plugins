@@ -32,7 +32,7 @@
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionShuffle/1.0.0.0/CollectionShuffle-1.0.0-TEST.zip",
         "checksum": "6eef8b2edc6694242082874807549620",
         "timestamp": "2026-12-22T22:18:22Z",
-        "changelog": "[DEV historique] Collection Shuffle 1.0.0.0 : archive validée pour ce canal."
+        "changelog": "[RELEASE] 1.0.0 : indicateur de connexion à Home Screen Sections, réenregistrement automatique, stabilisation du cache et des accès concurrents, gestion des erreurs et des annulations, optimisation du code."
       }
     ]
   },
