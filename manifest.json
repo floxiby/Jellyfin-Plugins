@@ -267,6 +267,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchingWrapped.png",
     "versions": [
       {
+        "version": "0.1.11.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11-TEST.zip",
+        "checksum": "001dc4a3c54fb03dd7626daa626a48f3",
+        "timestamp": "2026-12-25T00:00:00Z",
+        "changelog": "[DEV] Watching Wrapped 0.1.11 : correction des fuseaux horaires et du comptage des épisodes, saisons et séries terminés ; rapprochement des identifiants, diagnostics administrateur et recalcul manuel des bilans."
+      },
+      {
         "version": "0.1.10.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.10.0/WatchingWrapped-0.1.10-TEST.zip",

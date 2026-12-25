@@ -78,5 +78,10 @@
     "path": "packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1-TEST.zip",
     "size": 88386,
     "sha256": "ce7df02ce4cf9db2695fc70d59e22caa7481ca71dbe51211320d6e0001990f88"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11-TEST.zip",
+    "size": 157568,
+    "sha256": "32b705be58e7cf164075e0738ca1c636b3a4152433d59575f298a998fc9d6cbe"
   }
 ]
