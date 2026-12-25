@@ -232,6 +232,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchFinder.png",
     "versions": [
       {
+        "version": "1.1.1.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1-TEST.zip",
+        "checksum": "f8218dc6f7f58170d20b24635fc13f5b",
+        "timestamp": "2026-12-25T13:36:32Z",
+        "changelog": "[DEV] 1.1.1 : interface simplifiée en trois modes, recherche locale des références indépendante de l’index TMDb, récupération des références à la demande et diagnostic de couverture."
+      },
+      {
         "version": "1.1.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/1.1.0.0/WatchFinder-1.1.0-TEST.zip",

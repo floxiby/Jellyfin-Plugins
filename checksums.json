@@ -73,5 +73,10 @@
     "path": "packages/ServerBranding/0.4.0.0/ServerBranding-0.4.0-TEST.zip",
     "size": 2079812,
     "sha256": "33ec611a33629c85a6e90d66ebf1e1824b257ae3926d26cb83b95215f7370095"
+  },
+  {
+    "path": "packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1-TEST.zip",
+    "size": 88386,
+    "sha256": "ce7df02ce4cf9db2695fc70d59e22caa7481ca71dbe51211320d6e0001990f88"
   }
 ]
