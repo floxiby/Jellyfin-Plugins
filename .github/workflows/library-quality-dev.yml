@@ -1,5 +1,9 @@
-name: Publish Library Quality (manual)
+name: Publish Library Quality DEV only
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/library-quality-dev.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -8,13 +12,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    # README.md: manifest-dev.json was retired; manifest.json is the single DEV + RELEASE catalog.
+    # This job is strictly for the intermediate DEV version; no existing release may be modified.
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-library-quality-dev]')
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: floxiby/LibraryQuality-Jellyfin
-          ref: '01fe2d98c0f5f581b76aade3378b90aafa261176'
+          ref: '6b638335c18544ebbcee48b1a26d0a62ddd732a4'
           path: .library-quality-source
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
@@ -53,10 +60,12 @@ jobs:
           root = Path('.library-quality-source')
           meta = json.loads((root / 'meta.json').read_text())
           version = meta['version']
-          assert version == '1.1.0.0'
-          archive = Path('packages/LibraryQuality') / version / 'LibraryQuality-1.1.0-TEST.zip'
+          assert version == '1.2.0.0'
+          archive = Path('packages/LibraryQuality') / version / 'LibraryQuality-1.2.0-TEST.zip'
           manifest = Path('manifest.json')
+          import copy
           catalog = json.loads(manifest.read_text())
+          before = copy.deepcopy(catalog)
           entry = next(p for p in catalog if p['guid'] == meta['guid'])
           assert not archive.exists(), 'Refusing to overwrite existing archive'
           assert not any(v['version'] == version for v in entry['versions']), 'Version already published'
@@ -68,11 +77,18 @@ jobs:
           data = archive.read_bytes()
           with zipfile.ZipFile(archive) as z:
               assert z.testzip() is None
-          channel = 'RELEASE' if int(version.split('.')[0]) > 0 and version.split('.')[1:] == ['0','0','0'] else 'DEV'
+          assert version == '1.2.0.0' and version.split('.')[1:] != ['0','0','0'], 'DEV only; no RELEASE publication'
+          channel = 'DEV'
           entry['versions'] = [dict(version=version, changelog=f'[{channel}] {meta["changelog"]}', targetAbi=meta['targetAbi'],
              sourceUrl='https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/' + archive.as_posix(),
              checksum=hashlib.md5(data).hexdigest(), timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat())] + [
              v for v in entry['versions'] if v['version'] != version]
+          # Verify the only semantic catalog mutation is adding the new DEV version for this GUID.
+          after = copy.deepcopy(catalog)
+          changed = next(p for p in after if p['guid'] == meta['guid'])
+          assert changed['versions'][0]['version'] == '1.2.0.0' and changed['versions'][0]['changelog'].startswith('[DEV]')
+          changed['versions'].pop(0)
+          assert after == before, 'Existing versions and all other plugins must remain unchanged'
           manifest.write_text(json.dumps(catalog, indent=2, ensure_ascii=False)+'\n')
           checks = Path('checksums.json')
           records = json.loads(checks.read_text())
@@ -82,14 +98,14 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: LibraryQuality-1.1.0-TEST
-          path: packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip
+          name: LibraryQuality-1.2.0-TEST
+          path: packages/LibraryQuality/1.2.0.0/LibraryQuality-1.2.0-TEST.zip
       - name: Publish to unified catalog
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json checksums.json packages/LibraryQuality/1.1.0.0/LibraryQuality-1.1.0-TEST.zip
+          git add manifest.json checksums.json packages/LibraryQuality/1.2.0.0/LibraryQuality-1.2.0-TEST.zip
           git diff --cached --quiet && exit 0
           git commit -m "Publish Library Quality to unified catalog"
           git push origin HEAD:main
