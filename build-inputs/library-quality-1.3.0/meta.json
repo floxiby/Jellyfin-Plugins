@@ -1,0 +1,14 @@
+{
+  "guid": "fdfdb2b7-ae3b-4c54-aa23-4163dc5ccb9b",
+  "name": "Library Quality",
+  "overview": "Library quality audit and metadata maintenance",
+  "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
+  "owner": "floxiby",
+  "category": "Maintenance",
+  "version": "1.3.0.0",
+  "targetAbi": "12.4.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "changelog": "Exceptions de qualité masquées 90 jours par défaut, option permanente, réactivation automatique à expiration, filtres et nettoyage. Les anciennes exceptions restent permanentes.",
+  "imagePath": "thumb.png"
+}
