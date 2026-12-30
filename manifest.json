@@ -46,6 +46,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/HoverPreview.png",
     "versions": [
       {
+        "version": "1.4.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/HoverPreview/1.4.0.0/HoverPreview-1.4.0-TEST.zip",
+        "checksum": "21b30b3014aaded4ebe27d0f06cab55c",
+        "timestamp": "2026-12-30T00:00:00Z",
+        "changelog": "[DEV] Optimisation technique : cache borné, requêtes mutualisées et annulables, nettoyage du lecteur, contrôles YouTube dédupliqués, analyse résiliente et statistiques en une passe. Interface et réglages inchangés."
+      },
+      {
         "version": "1.3.1.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/HoverPreview/1.3.1.0/HoverPreview-1.3.1-TEST.zip",
