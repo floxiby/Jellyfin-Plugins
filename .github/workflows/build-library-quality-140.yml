@@ -1,0 +1,58 @@
+name: Library Quality 1.4.0 DEV - verification
+on:
+  push:
+    branches: [build/library-quality-1.4.0]
+    paths:
+      - '.github/workflows/build-library-quality-140.yml'
+      - 'build-inputs/library-quality-1.4.0/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: build-plan
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: floxiby/LibraryQuality-Jellyfin
+          ref: '6b638335c18544ebbcee48b1a26d0a62ddd732a4'
+          path: source
+          persist-credentials: false
+      - name: Apply versioned source changes
+        run: cp -a build-plan/build-inputs/library-quality-1.4.0/. source/
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compile and test
+        working-directory: source
+        run: |
+          set -euo pipefail
+          dotnet restore TagCleaner.csproj
+          dotnet build TagCleaner.csproj -c Release --no-restore
+          dotnet run --project tests/Integration.csproj -c Release
+          node ui/build.cjs --check
+          npm ci
+          npm test
+      - name: Package
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python3 -c "import json; assert json.load(open('meta.json'))['version'] == '1.4.0.0'"
+          mkdir package
+          cp bin/Release/net10.0/Jellyfin.Plugin.LibraryQuality.dll meta.json icon.png thumb.png LICENSE README.fr.md package/
+          (cd package && zip ../LibraryQuality-1.4.0-TEST.zip *)
+          unzip -t LibraryQuality-1.4.0-TEST.zip
+          md5sum LibraryQuality-1.4.0-TEST.zip
+          sha256sum LibraryQuality-1.4.0-TEST.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LibraryQuality-1.4.0-TEST
+          path: source/LibraryQuality-1.4.0-TEST.zip
