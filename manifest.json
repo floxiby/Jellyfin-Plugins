@@ -24,7 +24,7 @@
     "description": "Collections aléatoires pour Home Screen Sections.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/CollectionShuffle.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/CollectionShuffle-banner.png",
     "versions": [
       {
         "version": "1.0.0.0",
@@ -43,7 +43,7 @@
     "description": "Hover cards with metadata, local and remote trailers, and an administrator trailer audit.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/HoverPreview.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/HoverPreview-banner.png",
     "versions": [
       {
         "version": "1.4.0.0",
@@ -102,7 +102,7 @@
     "description": "Audit images, metadata, provider IDs, synopsis language and possible duplicates; manage metadata locks, tags and studios with preview and backups.",
     "owner": "floxiby",
     "category": "Maintenance",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/LibraryQuality.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/LibraryQuality-banner.png",
     "versions": [
       {
         "version": "1.1.0.0",
@@ -137,7 +137,7 @@
     "description": "Demandes, votes, recherche IMDb (OMDb) et TMDB simultanée, signalements de contenus et globaux, traitement et statistiques administrateur. Dépendances : Plugin Pages et JavaScript Injector.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/MediaSupport.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/MediaSupport-banner.png",
     "versions": [
       {
         "version": "1.0.0.0",
@@ -164,7 +164,7 @@
     "description": "Thème réversible de connexion avec configuration administrateur. Aucun changement de l’authentification.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/ServerBranding.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/ServerBranding-banner.png",
     "versions": [
       {
         "version": "0.4.0.0",
@@ -215,7 +215,7 @@
     "description": "Studio Collections brings custom studio groups as a Home Screen Sections section on your Jellyfin home screen. Combine multiple production studios into a single card, customize logos and hover videos with daily gradient colors, and browse movies and series using native Jellyfin navigation. Optional per-user counts, daily random ordering and hiding empty groups respect accessible library content. Administrators can reorder groups, import and export settings, and download a ZIP backup of saved configuration and local media. Developed by floxiby. Requires Home Screen Sections 3.0.4.0, JavaScript Injector and Jellyfin 12.4.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/StudioCollections.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/StudioCollections-banner.png",
     "versions": [
       {
         "version": "1.2.0.0",
@@ -242,7 +242,7 @@
     "description": "Masquage personnel, retrait de Continuer à regarder et À suivre sans perte de progression, et informations de visionnage.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchControl.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/WatchControl-banner.png",
     "versions": [
       {
         "version": "1.0.0.0",
@@ -261,7 +261,7 @@
     "description": "Tirage individuel et suggestions collectives avec affinités à partir de titres et thèmes TMDb.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchFinder.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/WatchFinder-banner.png",
     "versions": [
       {
         "version": "1.1.1.0",
@@ -296,7 +296,7 @@
     "description": "Bilans semestriels et annuels personnalisés, statistiques et histoires animées, récapitulatifs PNG et bilan collectif. Version de test. Développé par floxiby.",
     "owner": "floxiby",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/WatchingWrapped.png",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/WatchingWrapped-banner.png",
     "versions": [
       {
         "version": "0.1.11.0",

@@ -39,7 +39,7 @@ L'ancien manifeste DEV est retiré. Supprimer son URL de la configuration Jellyf
 - Le fichier de référence est `manifest.json`, une entrée par GUID avec toutes les versions disponibles. Ne plus publier vers `manifest-dev.json`.
 - Les archives sont conservées à l'identique. Les anciennes archives hébergées dans des releases des dépôts individuels restent référencées ; ces dépôts ne doivent pas être supprimés tant que leurs archives n'ont pas été migrées.
 - Les nouveaux packages sont hébergés dans `packages/<plugin>/<version>/`. Le checksum du manifeste est le MD5 de l'archive ; `checksums.json` conserve aussi les SHA-256 des fichiers hébergés ici.
-- Mettre à jour le catalogue par GUID et ajouter la nouvelle version sans supprimer les anciennes. Préserver les logos du dossier `images/`.
+- Mettre à jour le catalogue par GUID et ajouter la nouvelle version sans supprimer les anciennes. Préserver les logos carrés originaux du dossier `images/`. Pour le catalogue, utiliser les bandeaux `images/banners/<plugin>-banner.png` (1600 × 500 px, logo original centré et fond violet sombre). Réutiliser ce bandeau dans les métadonnées des prochaines compilations lorsqu'une image locale est fournie.
 - L'ancien workflow Library Quality, lié à une révision historique, est manuel et refuse de republier une version existante.
 - Vérifier l'ABI Jellyfin cible et les dépendances avant chaque publication.
 
