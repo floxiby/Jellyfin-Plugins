@@ -108,5 +108,10 @@
     "path": "packages/HoverPreview/2.0.0.0/HoverPreview-2.0.0.0.zip",
     "size": 478473,
     "sha256": "f549ad999091a3d688439e90233dcc09a3e5c4787f4d6b5b5423d81721335651"
+  },
+  {
+    "path": "packages/LibraryQuality/1.2.0.0/LibraryQuality-1.2.0-TEST.zip",
+    "size": 179218,
+    "sha256": "bc50e7826ad4cfccd796226eed5d40f75e273fd95ca5966e7ac3d6f172d8a361"
   }
 ]

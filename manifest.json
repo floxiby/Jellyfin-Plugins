@@ -113,6 +113,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/LibraryQuality-banner.png",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "[DEV] Nouveaux contrôles configurables : numérotation des épisodes, saisons vides, classification par âge, identifiants externes mal formés, balises HTML et titres suspects. Profils personnalisés conservés.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/LibraryQuality/1.2.0.0/LibraryQuality-1.2.0-TEST.zip",
+        "checksum": "cb1c55ecdbdfd9e84f1f6198c98bb946",
+        "timestamp": "2026-12-30T20:07:13Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "[DEV historique] Score qualité par bibliothèque, selon ses propres règles; analyse automatique en lecture seule au démarrage (désactivable).",
         "targetAbi": "12.4.0.0",
