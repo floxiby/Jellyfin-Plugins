@@ -113,6 +113,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/LibraryQuality-banner.png",
     "versions": [
       {
+        "version": "1.3.0.0",
+        "changelog": "[DEV] Exceptions de qualité masquées 90 jours par défaut, option permanente, réactivation automatique à expiration, filtres et nettoyage. Les anciennes exceptions restent permanentes.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/LibraryQuality/1.3.0.0/LibraryQuality-1.3.0-TEST.zip",
+        "checksum": "a74bf2b13fe0ff6e80a53590eed6652c",
+        "timestamp": "2026-12-30T22:21:07Z"
+      },
+      {
         "version": "1.2.0.0",
         "changelog": "[DEV] Nouveaux contrôles configurables : numérotation des épisodes, saisons vides, classification par âge, identifiants externes mal formés, balises HTML et titres suspects. Profils personnalisés conservés.",
         "targetAbi": "12.4.0.0",
