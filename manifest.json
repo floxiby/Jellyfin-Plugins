@@ -46,6 +46,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/HoverPreview-banner.png",
     "versions": [
       {
+        "version": "2.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/HoverPreview/2.0.0.0/HoverPreview-2.0.0.0.zip",
+        "checksum": "5a66c3dd9ee74e7a420efb36756b0904",
+        "timestamp": "2026-12-30T21:10:53.988Z",
+        "changelog": "[RELEASE] 2.0.0 : version stable issue de la 1.4.0 validée. Bandes-annonces locales et YouTube, audit et corrections manuelles, affichage adaptatif, performances et sécurité."
+      },
+      {
         "version": "1.4.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/HoverPreview/1.4.0.0/HoverPreview-1.4.0-TEST.zip",

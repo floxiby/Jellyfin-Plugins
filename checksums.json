@@ -103,5 +103,10 @@
     "path": "packages/HoverPreview/1.4.0.0/HoverPreview-1.4.0-TEST.zip",
     "size": 478663,
     "sha256": "16e2b6d672273f3823c3a25895e3f8e31201ca2c999dd6489f9ad1a6a26e2511"
+  },
+  {
+    "path": "packages/HoverPreview/2.0.0.0/HoverPreview-2.0.0.0.zip",
+    "size": 478473,
+    "sha256": "f549ad999091a3d688439e90233dcc09a3e5c4787f4d6b5b5423d81721335651"
   }
 ]
