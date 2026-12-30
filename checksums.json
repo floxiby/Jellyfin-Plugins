@@ -83,5 +83,10 @@
     "path": "packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11-TEST.zip",
     "size": 157568,
     "sha256": "32b705be58e7cf164075e0738ca1c636b3a4152433d59575f298a998fc9d6cbe"
+  },
+  {
+    "path": "packages/HoverPreview/1.2.1.0/HoverPreview-1.2.1-TEST.zip",
+    "size": 471838,
+    "sha256": "b3cc4b7eda7d269aba696fbfe19c007515d4b0dda316adc1b0fbb2272fd84dcc"
   }
 ]

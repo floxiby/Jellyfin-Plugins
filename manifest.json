@@ -46,6 +46,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/HoverPreview.png",
     "versions": [
       {
+        "version": "1.2.1.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/HoverPreview/1.2.1.0/HoverPreview-1.2.1-TEST.zip",
+        "checksum": "9d5c9e654361cb927a45a3a94180bfd6",
+        "timestamp": "2026-12-30T00:00:00Z",
+        "changelog": "[DEV] Authentification explicite des requêtes Jellyfin 12 (correction HTTP 401 à valider). Bandes-annonces locales et YouTube uniquement, suppression des commandes redondantes, conservation de la bascule automatique."
+      },
+      {
         "version": "1.2.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/HoverPreview/1.2.0.0/HoverPreview-1.2.0-TEST.zip",
