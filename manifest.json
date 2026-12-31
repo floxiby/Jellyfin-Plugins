@@ -196,6 +196,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/MediaSupport-banner.png",
     "versions": [
       {
+        "version": "2.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/MediaSupport/2.0.0.0/MediaSupport-2.0.0.0.zip",
+        "checksum": "f91962a48a8f8ba4221b26460dd178ff",
+        "timestamp": "2026-12-31T14:59:38.980790+00:00",
+        "changelog": "[RELEASE] Version stable de Media Support : demandes et signalements, vérification hebdomadaire des disponibilités, validation humaine, récapitulatifs SMTP indépendants et contrôle d’intégrité."
+      },
+      {
         "version": "1.0.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/MediaSupport/1.0.0.0/MediaSupport-1.0.0-TEST.zip",

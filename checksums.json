@@ -138,5 +138,10 @@
     "path": "packages/LibraryQuality/2.0.0.0/LibraryQuality-2.0.0.0.zip",
     "size": 196050,
     "sha256": "42efd613422f4f7aa7d00ab5f441fe17ab82a3aae029559e2f6a959c411db098"
+  },
+  {
+    "path": "packages/MediaSupport/2.0.0.0/MediaSupport-2.0.0.0.zip",
+    "size": 424033,
+    "sha256": "e343943af6f6be0232d640d1dbd2b3a1e13b78cc9be65b5bac30caceae31a13d"
   }
 ]
