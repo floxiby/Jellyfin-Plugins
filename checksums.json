@@ -148,5 +148,10 @@
     "path": "packages/ServerBranding/0.4.1.0/ServerBranding-0.4.1-TEST.zip",
     "size": 2080723,
     "sha256": "8112694a71cbe3b288bf714ade14e0e317b0b66691cf69e182ddcecac4613e5f"
+  },
+  {
+    "path": "packages/StudioCollections/2.0.0.0/StudioCollections-2.0.0.0.zip",
+    "size": 301287,
+    "sha256": "4471108d8d448a069d32c7250aab51055d273f765aa7ece7eacc1ac645433b4b"
   }
 ]

@@ -290,6 +290,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/StudioCollections-banner.png",
     "versions": [
       {
+        "version": "2.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/StudioCollections/2.0.0.0/StudioCollections-2.0.0.0.zip",
+        "checksum": "f7043c1d29f5ee9a5d7d32a7e3066bf0",
+        "timestamp": "2026-12-31T21:27:35.623Z",
+        "changelog": "[RELEASE] 2.0.0 : contrôle d’intégrité manuel, diagnostic HSS et JavaScript Injector, signalement des médias de groupes supprimés, accessibilité et stabilisation. Aucune suppression automatique ni tâche supplémentaire."
+      },
+      {
         "version": "1.2.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/StudioCollections/1.2.0.0/StudioCollections-1.2.0-TEST.zip",
