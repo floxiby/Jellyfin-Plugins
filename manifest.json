@@ -231,6 +231,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/ServerBranding-banner.png",
     "versions": [
       {
+        "version": "0.5.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.5.0.0/ServerBranding-0.5.0-TEST.zip",
+        "checksum": "b9fa1aec5a6002edb83edd6d93531f97",
+        "timestamp": "2026-12-31T21:00:00Z",
+        "changelog": "[DEV] 0.5.0 : aperçu persistant pendant le défilement, adaptation à la largeur et à la hauteur disponibles, commandes de sauvegarde regroupées et optimisation des mises à jour visuelles."
+      },
+      {
         "version": "0.4.1.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.4.1.0/ServerBranding-0.4.1-TEST.zip",
