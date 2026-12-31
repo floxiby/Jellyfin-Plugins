@@ -231,6 +231,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/ServerBranding-banner.png",
     "versions": [
       {
+        "version": "1.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/1.0.0.0/ServerBranding-1.0.0.0.zip",
+        "checksum": "cb3fc5228fe44d08030c1858fd068433",
+        "timestamp": "2026-12-31T21:53:00Z",
+        "changelog": "[RELEASE] 1.0.0 : première version stable, basée sur la 0.5.0 validée. Personnalisation réversible, choix des sources d’images, aperçu persistant et import/export."
+      },
+      {
         "version": "0.5.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/0.5.0.0/ServerBranding-0.5.0-TEST.zip",
