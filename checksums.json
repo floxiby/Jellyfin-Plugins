@@ -133,5 +133,10 @@
     "path": "packages/LibraryQuality/1.5.1.0/LibraryQuality-1.5.1-TEST.zip",
     "size": 195557,
     "sha256": "b2684d409c04fce626698cfc19cc055c901ca157522323271cb3640b68679a32"
+  },
+  {
+    "path": "packages/LibraryQuality/2.0.0.0/LibraryQuality-2.0.0.0.zip",
+    "size": 196050,
+    "sha256": "42efd613422f4f7aa7d00ab5f441fe17ab82a3aae029559e2f6a959c411db098"
   }
 ]

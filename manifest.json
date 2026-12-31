@@ -113,6 +113,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/LibraryQuality-banner.png",
     "versions": [
       {
+        "version": "2.0.0.0",
+        "changelog": "[RELEASE] Version stable issue de la 1.5.1 validée : scores par bibliothèque, analyse au démarrage, contrôles qualité, exceptions 90 jours ou permanentes, inventaire global Tags, Genres et Studios, simulations sécurisées et sauvegardes.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/LibraryQuality/2.0.0.0/LibraryQuality-2.0.0.0.zip",
+        "checksum": "57551b247deb944c745515e915dd4a19",
+        "timestamp": "2026-12-31T14:21:33Z"
+      },
+      {
         "version": "1.5.1.0",
         "changelog": "[DEV] Inventaire global Tags, Genres et Studios partagé ; filtres sur un instantané en mémoire ; onglets accessibles pendant le chargement ; simulations et validations sur les données réelles.",
         "targetAbi": "12.4.0.0",
