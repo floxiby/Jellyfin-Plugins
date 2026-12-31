@@ -1,0 +1,18 @@
+{
+  "guid": "e721b653-574a-4929-b0d7-f1873fd5f742",
+  "name": "[Dragon] Server Branding",
+  "version": "1.0.0.0",
+  "targetAbi": "12.4.0.0",
+  "owner": "floxiby",
+  "category": "General",
+  "overview": "Personnalisation visuelle de la connexion native Jellyfin",
+  "description": "Thème réversible de connexion avec configuration administrateur. Aucun changement de l’authentification.",
+  "changelog": "[RELEASE] 1.0.0 : première version stable, basée sur la 0.5.0 validée. Personnalisation réversible, choix des sources d’images, aperçu persistant et import/export.",
+  "timestamp": "2026-12-31T21:53:00Z",
+  "status": "Active",
+  "autoUpdate": false,
+  "imagePath": "image.png",
+  "assemblies": [
+    "Jellyfin.Plugin.ServerBranding.dll"
+  ]
+}
