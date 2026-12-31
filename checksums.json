@@ -143,5 +143,10 @@
     "path": "packages/MediaSupport/2.0.0.0/MediaSupport-2.0.0.0.zip",
     "size": 424033,
     "sha256": "e343943af6f6be0232d640d1dbd2b3a1e13b78cc9be65b5bac30caceae31a13d"
+  },
+  {
+    "path": "packages/ServerBranding/0.4.1.0/ServerBranding-0.4.1-TEST.zip",
+    "size": 2080723,
+    "sha256": "8112694a71cbe3b288bf714ade14e0e317b0b66691cf69e182ddcecac4613e5f"
   }
 ]
