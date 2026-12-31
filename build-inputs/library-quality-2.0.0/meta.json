@@ -1,0 +1,14 @@
+{
+  "guid": "fdfdb2b7-ae3b-4c54-aa23-4163dc5ccb9b",
+  "name": "Library Quality",
+  "overview": "Library quality audit and metadata maintenance",
+  "description": "Audit de qualité des bibliothèques, inventaire et maintenance des tags, genres et studios, verrouillages, simulations et sauvegardes.",
+  "owner": "floxiby",
+  "category": "Maintenance",
+  "version": "2.0.0.0",
+  "targetAbi": "12.4.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "changelog": "Version stable issue de la 1.5.1 validée : scores par bibliothèque, analyse au démarrage, contrôles qualité, exceptions 90 jours ou permanentes, inventaire global Tags, Genres et Studios, simulations sécurisées et sauvegardes.",
+  "imagePath": "thumb.png"
+}
