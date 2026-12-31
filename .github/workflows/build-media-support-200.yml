@@ -1,0 +1,97 @@
+name: Media Support 2.0.0 RELEASE - verification
+on:
+  push:
+    branches: [build/media-support-2.0.0]
+    paths:
+      - '.github/workflows/build-media-support-200.yml'
+      - 'build-inputs/media-support-2.0.0/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir source
+          unzip -q build-inputs/media-support-2.0.0/MediaSupport-2.0.0-source.zip -d source
+          cp images/banners/MediaSupport-banner.png source/thumb.png
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compile and validate
+        working-directory: source
+        run: |
+          set -euo pipefail
+          dotnet build ContentRequests.csproj -c Release
+          dotnet run --project tests/ContentRequests.Tests.csproj -c Release
+          npm install --prefix "$RUNNER_TEMP/media-support-tests" --no-save jsdom@31.3.0
+          JSDOM_MODULE="$RUNNER_TEMP/media-support-tests/node_modules/jsdom" node tests/ui.test.cjs
+      - name: Package
+        working-directory: source
+        run: |
+          set -euo pipefail
+          mkdir package
+          cp bin/Release/net10.0/Jellyfin.Plugin.MediaSupport.dll meta.json thumb.png README.md INTEGRATION.md LICENSE www/media-support.js package/
+          (cd package && zip ../MediaSupport-2.0.0.0.zip *)
+          unzip -t MediaSupport-2.0.0.0.zip
+          md5sum MediaSupport-2.0.0.0.zip
+          sha256sum MediaSupport-2.0.0.0.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MediaSupport-2.0.0.0
+          path: source/MediaSupport-2.0.0.0.zip
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/build/media-support-2.0.0'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: MediaSupport-2.0.0.0
+      - name: Publish catalogue without replacing any version
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, datetime, zipfile, shutil
+          from pathlib import Path
+          archive=Path('MediaSupport-2.0.0.0.zip')
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              meta=json.loads(z.read('meta.json'))
+              assert 'Jellyfin.Plugin.MediaSupport.dll' in z.namelist()
+          assert meta['version']=='2.0.0.0' and meta['targetAbi']=='12.4.0.0'
+          assert meta['guid']=='5504e762-c80d-4c12-8afa-738f7bd4f9bd'
+          manifest=Path('manifest.json')
+          catalog=json.loads(manifest.read_text())
+          entry=next(x for x in catalog if x['guid']==meta['guid'])
+          dest=Path('packages/MediaSupport/2.0.0.0')/archive.name
+          assert not dest.exists() and not any(v['version']==meta['version'] for v in entry['versions']), 'Version already published'
+          data=archive.read_bytes()
+          dest.parent.mkdir(parents=True,exist_ok=True)
+          shutil.copyfile(archive,dest)
+          entry['versions'].insert(0,dict(version=meta['version'],targetAbi=meta['targetAbi'],sourceUrl='https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/'+dest.as_posix(),checksum=hashlib.md5(data).hexdigest(),timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat(),changelog=meta['changelog']))
+          manifest.write_text(json.dumps(catalog,indent=2,ensure_ascii=False)+'\n')
+          checks=Path('checksums.json')
+          records=json.loads(checks.read_text())
+          assert not any(x['path']==dest.as_posix() for x in records)
+          records.append(dict(path=dest.as_posix(),size=len(data),sha256=hashlib.sha256(data).hexdigest()))
+          checks.write_text(json.dumps(records,indent=2,ensure_ascii=False)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json checksums.json packages/MediaSupport/2.0.0.0
+          git commit -m "Publish Media Support 2.0.0 RELEASE"
+          git push origin HEAD:main
