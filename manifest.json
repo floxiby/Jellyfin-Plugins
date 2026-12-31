@@ -113,6 +113,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/LibraryQuality-banner.png",
     "versions": [
       {
+        "version": "1.5.1.0",
+        "changelog": "[DEV] Inventaire global Tags, Genres et Studios partagé ; filtres sur un instantané en mémoire ; onglets accessibles pendant le chargement ; simulations et validations sur les données réelles.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/LibraryQuality/1.5.1.0/LibraryQuality-1.5.1-TEST.zip",
+        "checksum": "1c8df0cd99cc49cab834725debaa21fa",
+        "timestamp": "2026-12-31T13:35:48Z"
+      },
+      {
         "version": "1.5.0.0",
         "changelog": "[DEV] Onglets Genres et Studios séparés ; optimisation de la résolution des profils qualité, des contrôles désactivés et des écritures de métadonnées ; progression corrigée ; conservation des simulations et sauvegardes.",
         "targetAbi": "12.4.0.0",
