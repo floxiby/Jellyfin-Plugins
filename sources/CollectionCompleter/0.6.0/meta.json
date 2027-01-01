@@ -1,0 +1,12 @@
+{
+  "guid": "df88cd65-1550-470f-b0a7-95022c742fc0",
+  "name": "[Dragon] Collection Completer",
+  "description": "Inventaire administratif des sagas et séries incomplètes.",
+  "overview": "Analyse des collections et création thématique avec validation manuelle.",
+  "owner": "floxiby",
+  "category": "General",
+  "version": "0.6.0.0",
+  "targetAbi": "12.4.0.0",
+  "status": "Active",
+  "autoUpdate": false
+}

@@ -27,6 +27,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/CollectionCompleter-banner.png",
     "versions": [
       {
+        "version": "0.6.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.6.0.0/CollectionCompleter-0.6.0-TEST.zip",
+        "checksum": "6344072cf36c34979cd91897418cf215",
+        "timestamp": "2027-01-01T17:29:53.937880Z",
+        "changelog": "[DEV] 0.6.0 : collections personnalisées modifiables après accord, choix de cible, inventaire sans collection et intégration Web optionnelle."
+      },
+      {
         "version": "0.5.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.5.0.0/CollectionCompleter-0.5.0-TEST.zip",
