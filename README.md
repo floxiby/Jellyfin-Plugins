@@ -13,7 +13,7 @@ L'ancien manifeste DEV est retiré. Supprimer son URL de la configuration Jellyf
 
 ## Convention commune
 
-- Nom affiché : `[Dragon] Nom du plugin`. Conserver le GUID, le nom de DLL et les fichiers de configuration ; appliquer le préfixe également dans les prochaines compilations.
+- Nom affiché : `[Dragon] Nom du plugin`. Le nom doit être identique dans `manifest.json`, `meta.json` et la propriété `Plugin.Name` du code compilé (Jellyfin utilise cette dernière pour les plugins chargés). Conserver le GUID, le nom de DLL, le numéro de version prévu et les fichiers de configuration. Vérifier les trois noms avant chaque publication.
 - RELEASE : `X.0.0.0` (X entier positif).
 - DEV : versions intermédiaires, ex. `1.1.0.0`, `1.2.0.0`, puis `2.0.0.0` pour la prochaine RELEASE. Avant la première RELEASE, utiliser `0.x.y.z`.
 - Chaque changelog indique `[RELEASE]` ou `[DEV]`. Les versions antérieures à la migration sont explicitement marquées `[RELEASE historique]` ou `[DEV historique]` selon leur canal d'origine ; leur numéro n'est pas modifié, même s'il ne suit pas la nouvelle règle.
@@ -43,4 +43,4 @@ L'ancien manifeste DEV est retiré. Supprimer son URL de la configuration Jellyf
 - L'ancien workflow Library Quality, lié à une révision historique, est manuel et refuse de republier une version existante.
 - Vérifier l'ABI Jellyfin cible et les dépendances avant chaque publication.
 
-Les anciennes versions utilisent leurs métadonnées et noms internes d'origine. Le préfixe est appliqué dans le catalogue ; l'affichage dans la liste des plugins installés sera aligné lors des prochaines compilations.
+Les versions historiques non corrigées conservent leurs métadonnées et noms internes d'origine. Les archives `-branding-fix` corrigent exceptionnellement le nom dans `meta.json` et l'unique constante de `Plugin.Name` dans la DLL existante, sans modification de version, d'identité d'assembly, d'autres instructions IL ou de ressources embarquées. Les archives précédentes restent disponibles. Pour toute nouvelle compilation, appliquer le nom préfixé directement dans les sources.

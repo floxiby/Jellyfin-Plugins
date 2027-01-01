@@ -288,5 +288,30 @@
     "path": "packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11.0-banner-fix.zip",
     "size": 427210,
     "sha256": "399483df47eaf90f90161ff6c62133b6f1938f938ed2f55065827989f508dd92"
+  },
+  {
+    "path": "packages/CollectionShuffle/1.0.0.0/CollectionShuffle-1.0.0.0-branding-fix.zip",
+    "size": 277954,
+    "sha256": "3a6bc3c0d02c86a93095a94ccde41e237cd9afbe0024265226253350178f1c3e"
+  },
+  {
+    "path": "packages/LibraryQuality/2.0.0.0/LibraryQuality-2.0.0.0-branding-fix.zip",
+    "size": 438465,
+    "sha256": "aae4e69bae2d51cc96c699adf4ab0e53de936b3d1a02e84ed6f0c8a3127c767b"
+  },
+  {
+    "path": "packages/WatchControl/1.0.0.0/WatchControl-1.0.0.0-branding-fix.zip",
+    "size": 312907,
+    "sha256": "720cf877075d26f3d5bb0532ff34efb802625299331569be947ec79c8b35892b"
+  },
+  {
+    "path": "packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1.0-branding-fix.zip",
+    "size": 343830,
+    "sha256": "dd1445f5ecd1afe7ac2c65eb1066bfb3334d87d840fba50fae0c585535f50390"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11.0-branding-fix.zip",
+    "size": 427592,
+    "sha256": "452e9dc0f5c14c9814a3effdf2656dd1dbe634ada57b45a15737f028f9ac7f74"
   }
 ]
