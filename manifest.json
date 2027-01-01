@@ -27,6 +27,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/CollectionCompleter-banner.png",
     "versions": [
       {
+        "version": "0.7.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.7.0.0/CollectionCompleter-0.7.0-TEST.zip",
+        "checksum": "f1aeb46c6ebe2a45e00bc87239902308",
+        "timestamp": "2027-01-01T18:45:07.245281Z",
+        "changelog": "[DEV] 0.7.0 : interface simplifiée, gestion par action, pagination et index de correspondance, retrait de Sans collection."
+      },
+      {
         "version": "0.6.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.6.0.0/CollectionCompleter-0.6.0-TEST.zip",
