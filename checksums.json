@@ -163,5 +163,15 @@
     "path": "packages/ServerBranding/1.0.0.0/ServerBranding-1.0.0.0.zip",
     "size": 2082266,
     "sha256": "b1dfc40f6846c95733b3f095deebfc113e1e88fdd27c28307963d90bb0716acd"
+  },
+  {
+    "path": "packages/CollectionCompleter/0.2.0.0/CollectionCompleter-0.2.0-TEST-source.zip",
+    "size": 285084,
+    "sha256": "2495d15a568501c7b9580d83ef2f585b463ec1f08c9d796cab4e0eac1f79c560"
+  },
+  {
+    "path": "packages/CollectionCompleter/0.2.0.0/CollectionCompleter-0.2.0-TEST.zip",
+    "size": 319480,
+    "sha256": "8999638e3af7cc2f8988da181a4db918e806f1e9788f8423c0462728fbe9d667"
   }
 ]

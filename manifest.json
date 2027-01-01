@@ -18,6 +18,25 @@
     ]
   },
   {
+    "guid": "df88cd65-1550-470f-b0a7-95022c742fc0",
+    "name": "[Dragon] Collection Completer",
+    "overview": "Analyse des collections et création thématique.",
+    "description": "Inventaire des sagas et séries incomplètes ; simulation et création de collections avec validation manuelle.",
+    "owner": "floxiby",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/CollectionCompleter-banner.png",
+    "versions": [
+      {
+        "version": "0.2.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.2.0.0/CollectionCompleter-0.2.0-TEST.zip",
+        "checksum": "7be780cba99aacd8f313327ac8022f96",
+        "timestamp": "2027-01-01T02:45:31.748135Z",
+        "changelog": "[DEV] 0.2.0 : propositions de collections, simulation et validation manuelle, historique, recherche thématique locale/TMDb, demandes Media Support. Doublons signalés sans fusion destructive."
+      }
+    ]
+  },
+  {
     "guid": "b8a0b7ae-723f-42ca-aaea-dbbbc0bc9d75",
     "name": "[Dragon] Collection Shuffle",
     "overview": "Tirage quotidien de collections visibles sur l'accueil.",
