@@ -460,6 +460,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/WatchFinder-banner.png",
     "versions": [
       {
+        "version": "1.1.2.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/1.1.2.0/WatchFinder-1.1.2-TEST.zip",
+        "checksum": "b061e692f8b744d49851c32716418be6",
+        "timestamp": "2027-01-01T23:54:35Z",
+        "changelog": "[DEV] Index rapide des titres, noms d’affichage Bonfire, test de connexion TMDb, filtre automatique des thèmes."
+      },
+      {
         "version": "1.1.1.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1.0-branding-fix.zip",
