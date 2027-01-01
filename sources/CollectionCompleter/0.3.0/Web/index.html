@@ -1,0 +1,281 @@
+<div id="ccPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button,emby-input,emby-checkbox,emby-select">
+<style>
+#ccPage .cc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#ccPage .cc-actions,#ccPage .cc-tabs,#ccPage .cc-filters{display:flex;gap:.6em;flex-wrap:wrap;align-items:center;margin:.9em 0}
+#ccPage .cc-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;color:inherit;padding:.8em;cursor:pointer}
+#ccPage .cc-tabs button.active{border-color:#00a4dc;color:#00a4dc}
+#ccPage .cc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75em}
+#ccPage .cc-kpi,#ccPage .cc-group,#ccPage .cc-panel{background:rgba(127,127,127,.10);border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:1em}
+#ccPage .cc-kpi strong{display:block;font-size:1.55em;margin-top:.25em}
+#ccPage .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8em}
+#ccPage .cc-group{display:flex;gap:1em;align-items:flex-start;min-width:0}
+#ccPage .cc-art{width:75px;height:112px;object-fit:cover;border-radius:4px;background:rgba(127,127,127,.18);flex:none}
+#ccPage .cc-line{display:flex;gap:1em;align-items:center;padding:.65em 0;border-bottom:1px solid rgba(127,127,127,.18)}
+#ccPage .cc-line .cc-art{width:40px;height:60px}
+#ccPage .cc-grow{flex:1;min-width:0;overflow-wrap:anywhere}
+#ccPage .cc-muted{opacity:.7;font-size:.9em}
+#ccPage .cc-bad{color:#e6a544}
+#ccPage .cc-ok{color:#42ba85}
+#ccPage .cc-bar{height:8px;background:rgba(127,127,127,.25);overflow:hidden;border-radius:6px;margin:.45em 0}
+#ccPage .cc-bar span{height:100%;display:block;background:#00a4dc}
+#ccPage input:not([type=checkbox]),#ccPage select,#ccPage textarea{color:inherit;background:rgba(127,127,127,.13);border:1px solid rgba(127,127,127,.4);border-radius:4px;padding:.65em;box-sizing:border-box}
+#ccPage textarea{width:100%;min-height:90px}
+#ccPage .cc-panel{margin:.65em 0}
+#ccPage .cc-panel label{display:block;margin:.7em 0}
+#ccPage .cc-panel input[type=text],#ccPage .cc-panel input[type=password]{width:100%}
+#ccPage button.cc-small{color:inherit;background:transparent;border:1px solid rgba(127,127,127,.45);border-radius:4px;padding:.45em .7em;cursor:pointer}
+#ccPage button:disabled{opacity:.45;cursor:default}
+#ccPage .cc-links a{margin-right:.7em;color:#00a4dc}
+#ccPage details{margin:.5em 0} #ccPage summary{cursor:pointer;padding:.5em 0}
+#ccPage h2,#ccPage h3{margin:.5em 0} #ccPage .cc-pagination{display:flex;gap:.8em;align-items:center;justify-content:center;margin:1em}
+</style>
+<div data-role="content" class="content-primary">
+  <div class="cc-head"><div><h1>Collection Completer</h1><div id="ccDate" class="cc-muted">Aucune analyse</div></div><div class="cc-actions"><button is="emby-button" class="raised button-submit" id="ccAnalyze" disabled>Analyser</button><button is="emby-button" class="raised" id="ccStop" hidden>Interrompre</button><button is="emby-button" class="raised" id="ccResume" hidden>Reprendre</button></div></div>
+  <div id="ccProgress" role="status" aria-live="polite"></div><div id="ccMessage" role="status"></div><button is="emby-button" class="raised" id="ccRetry" hidden>Réessayer</button>
+  <nav class="cc-tabs" id="ccTabs" aria-label="Collection Completer"></nav>
+  <div id="ccBody"></div>
+  <p class="cc-muted">Données : TMDb · AniList. Ce produit utilise l’API TMDb mais n’est ni approuvé ni certifié par TMDb.</p>
+</div>
+<script>
+(function(){
+'use strict';
+const page=document.getElementById('ccPage');if(!page||page.dataset.ccInit)return;page.dataset.ccInit='1';
+const q=s=>page.querySelector(s),body=q('#ccBody'), tabs=q('#ccTabs');
+let settings=null, libraries=[],configured=false,result=null,progress={},active='dashboard',timer=null,search='',type='all',sort='completeness',showComplete=false,offset=0,detail=null,configDirty=false;
+const names={dashboard:'Tableau de bord',collections:'Collections',series:'Séries',manage:'Gestion des collections',missing:'Manquants',future:'À venir',ignored:'Ignorés',review:'À vérifier',universes:'Univers',config:'Configuration'};
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+const button=(txt,fn,cls='cc-small')=>{const b=el('button',cls,txt);b.type='button';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await fn();}catch(e){error(e);}finally{b.disabled=false;}};return b;};
+const error=e=>{q('#ccMessage').textContent=e?.message||'Une erreur est survenue.';q('#ccMessage').className='cc-bad';};
+const msg=t=>{q('#ccMessage').textContent=t;q('#ccMessage').className='cc-ok';};
+// Use the authenticated Jellyfin client (Authorization: MediaBrowser ...).
+const api=async(path,method='GET',data)=>{
+    const client=window.ApiClient;
+    if(!client?.accessToken?.()||typeof client.ajax!=='function')
+        throw Error('Session Jellyfin indisponible. Reconnectez-vous au serveur.');
+    const route=path.split('?')[0];
+    const opts={url:client.getUrl('CollectionCompleter/'+path),type:method};
+    // Analyze, Stop and Config POST return an empty success body.
+    if(method==='GET'||route==='Test'||route.startsWith('Manage/'))opts.dataType='json';
+    if(data!==undefined){opts.contentType='application/json';opts.data=JSON.stringify(data);}
+    try{return await client.ajax(opts);}
+    catch(cause){
+        const response=cause?.response??cause;
+        const status=Number(response?.status??cause?.status??0);
+        let message;
+        if(status===401)message='Session Jellyfin refusée (401). Reconnectez-vous puis réessayez.';
+        else if(status===403)message='Accès refusé (403). Un compte administrateur Jellyfin est requis.';
+        else {
+            let payload=response?.responseJSON;
+            if(!payload)try{payload=typeof response?.json==='function'?await response.json():JSON.parse(response?.responseText??'null');}catch{}
+            message=payload?.message||payload?.detail||(status?'Requête refusée ('+status+').':'Impossible de contacter Jellyfin.');
+        }
+        const err=Error(message+' [CollectionCompleter/'+route+']');err.status=status;throw err;
+    }
+};
+// Jellyfin can expose PascalCase fields or omit empty collections. Never rely on
+// those formatting choices to render settings or overwrite dictionary keys.
+const objectValue=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const field=(v,k)=>objectValue(v)?(v[k]??v[k[0].toUpperCase()+k.slice(1)]):undefined;
+const array=v=>Array.isArray(v)?v:[];
+function readConfig(payload){
+    const raw=field(payload,'settings');
+    if(!objectValue(raw))throw Error('Configuration Collection Completer indisponible ou invalide.');
+    const mapping=field(raw,'mapping');
+    const settings={
+        tmdbToken:'', aniList:field(raw,'aniList')!==false, includeSpecials:field(raw,'includeSpecials')===true,
+        ignored:array(field(raw,'ignored')), excludedLibraries:array(field(raw,'excludedLibraries')),
+        mapping:objectValue(mapping)?mapping:{},
+        universes:array(field(raw,'universes')).filter(objectValue).map(u=>({
+            id:field(u,'id'),name:field(u,'name')??'',enabled:field(u,'enabled')!==false,preset:field(u,'preset')===true,
+            members:array(field(u,'members')),localCollectionIds:array(field(u,'localCollectionIds'))
+        }))
+    };
+    return {settings,configured:field(payload,'configured')===true,
+        libraries:array(field(payload,'libraries')).filter(objectValue).map(l=>({id:field(l,'id'),name:field(l,'name')??''}))};
+}
+function readProgress(raw){
+    if(!objectValue(raw))return {};
+    return {running:field(raw,'running')===true,phase:field(raw,'phase'),done:field(raw,'done'),total:field(raw,'total'),message:field(raw,'message'),resumable:field(raw,'resumable')===true};
+}
+const refresh=async()=>{const c=readConfig(await api('Config'));const s=await api('State');settings=c.settings;libraries=c.libraries;configured=c.configured;result=field(s,'result')??null;progress=readProgress(field(s,'progress'));q('#ccMessage').textContent='';q('#ccRetry').hidden=true;updateProgress();render();};
+const ignored=k=>settings?.ignored?.includes(k);
+const excluded=e=>ignored(e.key)||(/^tv:\d+:/.test(e.key)&&ignored(e.key.split(':').slice(0,2).join(':')));
+const groups=()=> (result?.groups||[]).filter(g=>!ignored(g.key));
+const entries=g=>g.entries.filter(e=>!excluded(e));
+const countable=e=>e.type!=='Livre'&&e.type!=='Animé'&&(e.type!=='Spécial'||settings.includeSpecials)&&e.status==='Sorti';
+const score=g=>{const xs=entries(g).filter(countable);return {total:xs.length,owned:xs.filter(x=>x.localId).length,missing:xs.filter(x=>!x.localId).length,pct:xs.length?100*xs.filter(x=>x.localId).length/xs.length:null};};
+const formatDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(value||'');return m?m[3]+'/'+m[2]+'/'+m[1]:'';};
+const groupList=()=>groups().filter(g=>active==='series'?g.type==='Série':g.type==='Saga');
+const entryList=()=>flat().filter(e=>!e.localId&&(active==='missing'?e.status==='Sorti':active==='future'?['À venir','Annoncé','Annulé'].includes(e.status):e.status==='À vérifier'));
+const groupTab=()=>active==='collections'||active==='series';
+const percent=p=>p===null?'Non calculé':p.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
+const flat=()=>{const map=new Map();for(const g of groups())for(const e of entries(g)){let x=map.get(e.key);if(!x)map.set(e.key,x={...e,groups:[]});if(e.localId)x.localId=e.localId;x.groups.push(g.title);}return [...map.values()];};
+const art=(url)=>{const n=el(url?'img':'div','cc-art');if(url){try{const u=new URL(url);if(u.protocol==='https:'&&['image.tmdb.org','s4.anilist.co','s.anilist.co'].includes(u.hostname)){n.src=u.href;n.loading='lazy';n.alt='';}else n.removeAttribute('src');}catch{}}return n;};
+const link=(parent,label,url)=>{const a=el('a',null,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);};
+const requestMissing=async e=>{
+ const m=/^(movie|tv):(\d+)$/.exec(e.key);if(!m)throw Error('Identifiant TMDb requis.');
+ if(!confirm('Envoyer une demande Media Support pour « '+e.title+' » ?'))return;
+ const c=window.ApiClient;
+ try{
+  await c.ajax({type:'POST',url:c.getUrl('MediaSupport/integration/v1/requests'),dataType:'json',contentType:'application/json',data:JSON.stringify({kind:m[1],tmdbId:m[2],title:e.title,year:e.date?Number(e.date.slice(0,4)):undefined})});
+  msg('Demande envoyée à Media Support.');
+ }catch(err){const r=err?.response??err;let d={};try{d=await r.json();}catch{}if(r.status===404)throw Error('Media Support indisponible.');if(r.status===409)throw Error('Contenu déjà demandé ou disponible.');throw Error(d.error||'Demande Media Support refusée.');}
+};
+const links=e=>{const x=el('div','cc-links');const m=/^(movie|tv):(\d+)/.exec(e.key);if(m)link(x,'TMDb','https://www.themoviedb.org/'+m[1]+'/'+m[2]);if(/^tt\d+$/.test(e.imdb||''))link(x,'IMDb','https://www.imdb.com/title/'+e.imdb+'/');if(/^\d+$/.test(e.tvdb||''))link(x,'TVDB','https://thetvdb.com/dereferrer/series/'+e.tvdb);if(/^\d+$/.test(e.anidb||''))link(x,'AniDB','https://anidb.net/anime/'+e.anidb);if(/^\d+$/.test(e.aniId||''))link(x,'AniList','https://anilist.co/anime/'+e.aniId);if(e.localId)link(x,'Jellyfin','#/details?id='+encodeURIComponent(e.localId));return x;};
+const persist=async()=>{await api('Config','POST',settings);settings.tmdbToken='';configDirty=false;msg('Configuration enregistrée.');};
+const ignore=async(key,title)=>{if(!confirm('Ignorer « '+title+' » ?'))return;settings.ignored=[...new Set([...settings.ignored,key])];await persist();render();};
+const updateProgress=()=>{q('#ccDate').textContent=result?.date?'Dernière analyse : '+formatDate(result.date):'Aucune analyse disponible';q('#ccAnalyze').disabled=!!progress.running;q('#ccStop').hidden=!progress.running;q('#ccResume').hidden=!!progress.running||!progress.resumable;const p=q('#ccProgress');p.replaceChildren();if(progress.phase)p.append(el('div','cc-muted',progress.phase+(progress.total?' · '+progress.done+' / '+progress.total:'')));if(progress.running){const bar=el('div','cc-bar');const v=el('span');v.style.width=(progress.total?Math.min(100,progress.done*100/progress.total):10)+'%';bar.append(v);p.append(bar);}if(progress.message)p.append(el('div','cc-muted',progress.message));};
+let polling=false;const poll=async()=>{if(polling)return;polling=true;try{let was=progress.running;const s=await api('State?progressOnly=true');progress=readProgress(field(s,'progress'));if(was&&!progress.running){const state=await api('State');result=field(state,'result')??null;}updateProgress();if(was&&!progress.running&&!configDirty&&active!=='manage'){render();}}catch(e){error(e);if(e.status===401||e.status===403){clearInterval(timer);timer=null;q('#ccRetry').hidden=false;}}finally{polling=false;}};
+const start=async(resume=false)=>{await api('Analyze?resume='+resume,'POST');progress.running=true;await poll();};
+q('#ccAnalyze').onclick=()=>start().catch(error);q('#ccResume').onclick=()=>start(true).catch(error);q('#ccStop').onclick=()=>api('Stop','POST').then(poll).catch(error);
+const kpi=(title,value)=>{const x=el('div','cc-kpi');x.append(el('span','cc-muted',title),el('strong',null,String(value)));return x;};
+const dashboard=()=>{const gs=groups(),es=flat(),eligible=es.filter(countable),scores=gs.filter(g=>g.type!=='Univers animé').map(score).filter(s=>s.pct!==null),missing=es.filter(e=>!e.localId&&e.status==='Sorti'&&e.type!=='Livre');
+const stat=el('div','cc-kpis');const items=[['Complétude par contenu',percent(eligible.length?100*eligible.filter(e=>e.localId).length/eligible.length:null)],['Complétude par collection',percent(scores.length?scores.reduce((a,s)=>a+s.pct,0)/scores.length:null)],['Sagas complètes',gs.filter(g=>g.type==='Saga'&&score(g).pct===100).length],['Sagas incomplètes',gs.filter(g=>g.type==='Saga'&&score(g).missing).length],['Séries complètes',gs.filter(g=>g.type==='Série'&&score(g).pct===100).length],['Séries incomplètes',gs.filter(g=>g.type==='Série'&&score(g).missing).length],['Films manquants',missing.filter(e=>e.type==='Film').length],['Saisons manquantes',missingSeasons(es)],['Épisodes manquants',missing.filter(e=>e.type==='Épisode').length],['Spéciaux manquants',missing.filter(e=>e.type==='Spécial').length],['À venir / annoncés',es.filter(e=>['À venir','Annoncé'].includes(e.status)).length],['Ignorés',settings.ignored.length],['À vérifier',(result?.reviews||[]).length+es.filter(e=>e.status==='À vérifier').length]];items.forEach(([a,b])=>stat.append(kpi(a,b)));body.append(stat,el('p','cc-muted','Les indicateurs portent sur les références identifiées. Les univers prédéfinis sont des listes de départ non exhaustives ; AniList est informatif et exclu du calcul global pour éviter les doubles identités.'));
+if(!result)body.append(el('p',null,'Renseignez votre jeton TMDb dans Configuration, puis lancez une analyse.'));
+};
+function missingSeasons(es){const seasons=new Map();es.filter(e=>e.type==='Épisode'&&e.status==='Sorti').forEach(e=>{const k=e.key.split(':e')[0];const a=seasons.get(k)||[];a.push(e);seasons.set(k,a);});return [...seasons.values()].filter(a=>a.length&&a.every(e=>!e.localId)).length;}
+const filters=(withComplete=false)=>{
+ const f=el('div','cc-filters'),input=el('input');input.placeholder='Rechercher…';input.value=search;input.oninput=()=>{search=input.value;offset=0;renderListOnly();};f.append(input);
+ const source=groupTab()?groupList():entryList(),types=[...new Set(source.map(x=>x.type))].sort();
+ if(types.length>1){const t=el('select');for(const [v,n] of [['all','Tous les types'],...types.map(t=>[t,t])]){const o=el('option',null,n);o.value=v;t.append(o);}t.value=type;t.onchange=()=>{type=t.value;offset=0;renderListOnly();};f.append(t);}else type='all';
+ if(groupTab()&&source.length>1){const so=el('select');for(const [v,n] of [['completeness','Complétude'],['name','Nom'],['missing','Nombre de manquants']]){const o=el('option',null,n);o.value=v;so.append(o);}so.value=sort;so.onchange=()=>{sort=so.value;offset=0;renderListOnly();};f.append(so);}
+ if(withComplete){const l=el('label'),c=el('input');c.type='checkbox';c.checked=showComplete;c.onchange=()=>{showComplete=c.checked;offset=0;renderListOnly();};l.append(c,' Afficher les complètes');f.append(l);}body.append(f,el('div','cc-list'));
+};
+const listTarget=()=>body.querySelector('.cc-list')||body;
+function match(txt){return txt.toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr'));}
+function paginate(list,parent,renderItem){const pageSize=48;offset=Math.min(offset,Math.max(0,Math.floor((list.length-1)/pageSize)*pageSize));for(const item of list.slice(offset,offset+pageSize))renderItem(item);if(!list.length)parent.append(el('p','cc-muted','Aucun résultat.'));const nav=el('div','cc-pagination');if(list.length>pageSize){const prev=button('Précédent',()=>{offset-=pageSize;renderListOnly()});prev.disabled=offset===0;const next=button('Suivant',()=>{offset+=pageSize;renderListOnly()});next.disabled=offset+pageSize>=list.length;nav.append(prev,el('span',null,(offset+1)+'–'+Math.min(offset+pageSize,list.length)+' / '+list.length),next);parent.append(nav);}}
+function renderListOnly(){const target=listTarget();target.replaceChildren();if(groupTab()){let list=groupList().filter(g=>(showComplete||score(g).pct!==100)&&(type==='all'||g.type===type)&&match(g.title));list.sort((a,b)=>sort==='name'?a.title.localeCompare(b.title,'fr'):sort==='missing'?score(b).missing-score(a).missing:(score(a).pct??101)-(score(b).pct??101));const grid=el('div','cc-grid');target.append(grid);paginate(list,grid,g=>grid.append(groupCard(g)));}else{let list=entryList().filter(e=>(type==='all'||e.type===type)&&match(e.title+' '+e.groups.join(' ')+' '+(e.parentTitle||'')));list.sort((a,b)=>a.title.localeCompare(b.title,'fr'));paginate(list,target,e=>target.append(entryRow(e)));}}
+const groupCard=g=>{const a=el('div','cc-group'),d=el('div','cc-grow'),s=score(g);a.append(art(g.poster),d);d.append(el('h3',null,g.title),el('div','cc-muted',g.type+(g.partial?' · Référence partielle':'')),el('strong',null,percent(s.pct)));const bar=el('div','cc-bar'),v=el('span');v.style.width=(s.pct||0)+'%';bar.append(v);d.append(bar,el('div',s.missing?'cc-bad':'cc-muted',s.owned+' / '+s.total+' · '+s.missing+' manquant(s)'),button('Détails',()=>{detail=g.key;render();}));return a;};
+const entryRow=e=>{const r=el('div','cc-line'),d=el('div','cc-grow');r.append(art(e.poster),d);let season=e.season!==null&&e.season!==undefined?'Saison '+e.season+' - Épisode '+e.episode+' · ':'';d.append(el('strong',null,e.title),el('div','cc-muted',season+(e.parentTitle?e.parentTitle+' · ':'')+e.type+(e.date?' · '+formatDate(e.date):'')+' · '+e.status),el('div',e.localId?'cc-ok':'cc-bad',e.localId?'Possédé':e.status==='Sorti'?'Manquant':e.status));if(e.groups)d.append(el('div','cc-muted',e.groups.join(' · ')));d.append(links(e));if(!e.localId&&e.status==='Sorti'&&/^(movie|tv):\d+$/.test(e.key))d.append(button('Demander via Media Support',()=>requestMissing(e)));r.append(button('Ignorer',()=>ignore(e.key,e.title)));return r;};
+const details=g=>{body.append(button(active==='series'?'Retour aux séries':active==='universes'?'Retour aux univers':'Retour aux collections',()=>{detail=null;render()}),el('h2',null,g.title),button('Ignorer '+g.type.toLowerCase(),()=>ignore(g.key,g.title)));if(g.partial)body.append(el('p','cc-bad','Référence partielle : le catalogue peut ne pas être exhaustif.'));const buckets=new Map();for(const e of entries(g)){const label=e.season!==null&&e.season!==undefined?(e.parentTitle||g.title)+' · '+(e.season===0?'Épisodes spéciaux':'Saison '+e.season):'Autres œuvres';(buckets.get(label)||buckets.set(label,[]).get(label)).push(e);}for(const [label,es] of buckets){const d=el('details','cc-panel');const m=es.filter(e=>e.status==='Sorti'&&!e.localId).length;d.append(el('summary',null,label+' · '+m+' manquant(s)'+(m&&es.filter(e=>e.status==='Sorti').every(e=>!e.localId)?' · entièrement manquant':'')));if(buckets.size===1)d.open=true;es.forEach(e=>d.append(entryRow(e)));body.append(d);}};
+const ignoredView=()=>{const entriesAll=(result?.groups||[]).flatMap(g=>g.entries);for(const key of settings.ignored){const n=(result?.groups||[]).find(g=>g.key===key)?.title||entriesAll.find(e=>e.key===key)?.title||key;const row=el('div','cc-line');row.append(el('div','cc-grow',n),button('Réintégrer',async()=>{settings.ignored=settings.ignored.filter(k=>k!==key);await persist();render();}));body.append(row);}if(!settings.ignored.length)body.append(el('p','cc-muted','Aucun élément ignoré.'));};
+const review=()=>{for(const r of result?.reviews||[]){const row=el('div','cc-line'),d=el('div','cc-grow');d.append(el('strong',null,r.title),el('div','cc-muted',r.reason));row.append(d);if(r.localId){const inp=el('input');inp.placeholder='movie:123 ou tv:123';inp.value=settings.mapping[r.localId]||'';row.append(inp,button('Associer',async()=>{if(!/^(movie|tv):[1-9]\d*$/.test(inp.value))throw Error('Identifiant invalide.');settings.mapping[r.localId]=inp.value;await persist();}));}body.append(row);}filters();renderListOnly();};
+const label=(parent,title,control)=>{const l=el('label');l.append(el('div',null,title),control);parent.append(l);};
+function config(){const box=el('div','cc-panel');const token=el('input');token.type='password';token.placeholder=configured?'Jeton enregistré (laisser vide pour le conserver)':'Jeton de lecture API TMDb (Bearer)';token.oninput=()=>{settings.tmdbToken=token.value;configDirty=true;};label(box,'TMDb',token);box.append(button('Tester TMDb',async()=>msg((await api('Test','POST',{token:token.value})).message)),button('Effacer le jeton',async()=>{settings.tmdbToken='__CLEAR__';await persist();configured=false;render();}));const ani=el('input');ani.type='checkbox';ani.checked=settings.aniList;ani.onchange=()=>{settings.aniList=ani.checked;configDirty=true;};label(box,'Activer AniList (identifiants AniList ou MAL nécessaires)',ani);const sp=el('input');sp.type='checkbox';sp.checked=settings.includeSpecials;sp.onchange=()=>{settings.includeSpecials=sp.checked;configDirty=true;};label(box,'Inclure les épisodes spéciaux dans le pourcentage',sp);box.append(el('h3',null,'Bibliothèques à analyser'));for(const l of libraries){const ch=el('input');ch.type='checkbox';ch.checked=!settings.excludedLibraries.includes(l.id);ch.onchange=()=>{settings.excludedLibraries=ch.checked?settings.excludedLibraries.filter(i=>i!==l.id):[...settings.excludedLibraries,l.id];configDirty=true;};label(box,l.name,ch);}box.append(button('Enregistrer',async()=>{await persist();await refresh()}));body.append(box);
+const backup=el('div','cc-panel');backup.append(el('h3',null,'Import / export'),button('Exporter la configuration JSON',()=>download('collection-completer-config.json',JSON.stringify({...settings,tmdbToken:''},null,2),'application/json')),button('Exporter les manquants CSV',()=>{const csv=[['Titre','Type','Date','Statut','Collections'],...flat().filter(e=>!e.localId&&e.status==='Sorti').map(e=>[e.title,e.type,e.date,e.status,e.groups.join(' | ')])].map(r=>r.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n');download('collection-completer-manquants.csv','\uFEFF'+csv,'text/csv');}));const file=el('input');file.type='file';file.accept='.json,application/json';backup.append(file,button('Importer',async()=>{if(!file.files[0])throw Error('Sélectionnez un fichier.');const data=JSON.parse(await file.files[0].text());if(!Array.isArray(data.universes)||!Array.isArray(data.ignored)||!Array.isArray(data.excludedLibraries))throw Error('Fichier invalide.');if(!confirm('Remplacer la configuration et les exclusions ?'))return;settings={...data,tmdbToken:''};await persist();await refresh();}));body.append(backup);};
+function download(name,data,mime){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function universes(){const summary=el('div','cc-grid');for(const g of groups().filter(g=>g.type==='Univers'||g.type==='Univers animé'))summary.append(groupCard(g));if(summary.children.length)body.append(summary);body.append(el('p','cc-muted','Les listes prédéfinies sont modifiables et non exhaustives. Utilisez movie:ID, tv:ID ou book:UUID-Jellyfin. Le livre est affiché hors calcul. Un univers est détecté à partir de deux œuvres audiovisuelles possédées.'));body.append(button('Afficher mes collections Jellyfin',async()=>{const cs=await api('Collections');const t=el('textarea');t.readOnly=true;t.value=cs.map(c=>c.name+' : '+c.id).join('\n');body.prepend(t);}),button('Ajouter un univers',()=>{settings.universes.push({id:crypto.randomUUID(),name:'Nouvel univers',enabled:true,preset:false,members:[],localCollectionIds:[]});configDirty=true;render();}),button('Afficher mes identifiants de livres',async()=>{const bs=await api('Books');const text=el('textarea');text.readOnly=true;text.value=bs.map(b=>b.name+' : book:'+b.id).join('\n');body.prepend(text);}));for(const u of settings.universes){const d=el('details','cc-panel');d.append(el('summary',null,u.name+(u.preset?' · Prédéfini':'')));const name=el('input');name.value=u.name;name.oninput=()=>{u.name=name.value;configDirty=true;};label(d,'Nom',name);const enabled=el('input');enabled.type='checkbox';enabled.checked=u.enabled;enabled.onchange=()=>{u.enabled=enabled.checked;configDirty=true;};label(d,'Actif',enabled);const members=el('textarea');members.value=u.members.join('\n');members.oninput=()=>{u.members=members.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);configDirty=true;};label(d,'Identifiants des œuvres (un par ligne)',members);const local=el('textarea');local.value=(u.localCollectionIds||[]).join('\n');local.oninput=()=>{u.localCollectionIds=local.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);configDirty=true;};label(d,'Collections Jellyfin associées (UUID, un par ligne)',local);d.append(button('Supprimer',()=>{if(confirm('Supprimer cet univers de référence ?')){settings.universes=settings.universes.filter(x=>x!==u);configDirty=true;render();}}));body.append(d);}body.append(button('Enregistrer les univers',async()=>{if(settings.universes.some(u=>!u.name.trim()||u.members.some(m=>!(/^(movie|tv):[1-9]\d*$/.test(m)||/^book:[0-9a-f-]{36}$/i.test(m)))))throw Error('Nom ou identifiant invalide.');await persist();render();}));}
+let managementData=null, managementMode='proposals', themeResult=null, manageEpoch=0;
+const actionLabel={create:'Créer',update:'Compléter / corriger',same:'Conforme',protected:'Protégée',insufficient:'Moins de 2 médias'};
+function manage(){
+ const epoch=++manageEpoch;
+ const nav=el('div','cc-actions');body.append(nav);
+ for(const [id,title] of [['proposals','Propositions'],['theme','Collection thématique'],['existing','Collections existantes'],['history','Historique et exclusions']])
+  nav.append(button(title,()=>{managementMode=id;render();},id===managementMode?'raised button-submit':'cc-small'));
+ const target=el('div');body.append(target);
+ const reload=async()=>{target.replaceChildren(el('p','cc-muted','Chargement…'));const data=await api('Manage/Proposals?view='+managementMode);if(active!=='manage'||epoch!==manageEpoch)return;managementData=data;target.replaceChildren();if(managementMode==='proposals')proposalsView(target);else if(managementMode==='theme')themeView(target);else if(managementMode==='existing')existingView(target);else historyView(target);};
+ reload().catch(e=>{if(epoch===manageEpoch){target.replaceChildren(el('p','cc-bad',e.message),button('Réessayer',reload));}});
+}
+function managePage(target,items,renderRow){
+ let count=0;const next=button('Afficher plus',()=>draw());
+ function draw(){next.remove();for(const item of items.slice(count,count+40))target.append(renderRow(item));count+=40;if(count<items.length)target.append(next);}
+ draw();
+}
+function proposalsView(target){
+ const rows=managementData.proposals||[],selected=new Set(),filter=el('input'),show=el('input'),label=el('label'),list=el('div');
+ filter.placeholder='Rechercher une collection';show.type='checkbox';label.append(show,' Afficher les collections conformes / protégées');
+ const batch=button('Relire la sélection',async()=>{
+   const plans=[],errors=[];if(!selected.size)return;
+   for(const p of rows.filter(p=>selected.has(p.key))){
+     try{plans.push(await api('Manage/Preview','POST',{key:p.key,name:p.name,selected:p.suggested.map(m=>m.id),removed:[],confirmRemoval:false}));}
+     catch(e){errors.push(p.name+' : '+e.message);}
+   }
+   showBatch(target,plans,errors);
+ });
+ const refresh=()=>{batch.disabled=!selected.size;batch.textContent='Relire la sélection ('+selected.size+')';};
+ target.append(el('p','cc-muted','Aucune modification avant validation. La sélection groupée ne propose que des ajouts.'),filter,label,batch,button('Actualiser',()=>render()),list);
+ function draw(){
+  list.replaceChildren();const found=rows.filter(p=>(show.checked||['create','update'].includes(p.action)||p.duplicates.length)&&p.name.toLocaleLowerCase().includes(filter.value.toLocaleLowerCase()));
+  if(!found.length)list.append(el('p','cc-muted','Aucune proposition. Lancez une analyse ou une recherche thématique.'));
+  managePage(list,found,p=>{
+   const row=el('div','cc-line'),d=el('div','cc-grow'),before=new Set(p.before.map(m=>m.id)),suggested=new Set(p.suggested.map(m=>m.id));
+   const adds=p.suggested.filter(m=>!before.has(m.id)),extras=!p.partial?p.before.filter(m=>!suggested.has(m.id)):[];
+   if(['create','update'].includes(p.action)&&adds.length){const c=el('input');c.type='checkbox';c.checked=selected.has(p.key);c.setAttribute('aria-label','Sélectionner '+p.name);c.onchange=()=>{if(c.checked&&selected.size>=20){c.checked=false;error(Error('20 propositions maximum par validation.'));return;}c.checked?selected.add(p.key):selected.delete(p.key);refresh();};row.append(c);}
+   d.append(el('strong',null,p.name),el('div','cc-muted',actionLabel[p.action]+' · '+adds.length+' ajout(s) · '+p.before.length+' existant(s)'));
+   if(extras.length)d.append(el('div','cc-bad',extras.length+' média(s) hors référence à vérifier'));
+   if(p.duplicates.length)d.append(el('div','cc-muted',p.duplicates.length+' doublon(s) possible(s)'));
+   if(p.partial)d.append(el('div','cc-muted','Référence partielle'));
+   if(p.note)d.append(el('div','cc-muted',p.note));
+   row.append(d);if(p.action!=='protected'&&p.action!=='insufficient')row.append(button('Relire',()=>reviewCollection(target,p)));
+   for(const source of p.mergeSources||[])row.append(button('Regrouper : '+source.name,async()=>{
+    const plan=await api('Manage/MergePreview','POST',{key:p.key,sourceId:source.id});showPlan(target,plan,'La collection source « '+source.name+' » est conservée. Seuls ses médias manquants sont regroupés dans la collection cible.');
+   }));
+   row.append(button('Exclure',async()=>{if(!confirm('Exclure cette proposition ?'))return;await api('Manage/Exclude','POST',{key:p.key,exclude:true});render();}));return row;
+  });
+ }
+ filter.oninput=draw;show.onchange=draw;refresh();draw();
+}
+function showBatch(target,plans,errors){
+ target.replaceChildren(button('Annuler',()=>render()),el('h2',null,'Validation groupée'));
+ errors.forEach(e=>target.append(el('div','cc-bad',e)));
+ for(const p of plans){const before=new Set(p.before.map(x=>x.id)),adds=p.after.filter(x=>!before.has(x.id)),d=el('details','cc-panel');d.open=true;d.append(el('summary',null,p.name+' · '+(p.targetId?'Modifier':'Créer')+' · '+adds.length+' ajout(s)'));for(const m of adds)d.append(el('div','cc-line',m.name));target.append(d);}
+ if(plans.length)target.append(button('Appliquer ces '+plans.length+' proposition(s)',async()=>{
+   if(!confirm('Appliquer exactement les propositions affichées ? Aucun retrait de média.'))return;
+   const outcomes=[];for(const p of plans){try{await api('Manage/Apply','POST',{token:p.token,confirm:true});outcomes.push([p.name,'Appliquée']);}catch(e){outcomes.push([p.name,e.message]);}}
+   target.replaceChildren(el('h2',null,'Résultats'),button('Retour',()=>render()));for(const [name,status] of outcomes)target.append(el('div','cc-line',name+' · '+status));
+ },'raised button-submit'));
+}
+function existingView(target){
+ target.append(el('p','cc-muted','Les collections personnalisées ou verrouillées restent protégées.'));
+ const filter=el('input');filter.placeholder='Rechercher une collection';const only=el('input');only.type='checkbox';const l=el('label');l.append(only,' Afficher les anomalies seulement');const list=el('div');target.append(filter,l,list);
+ function draw(){list.replaceChildren();const found=(managementData.existing||[]).filter(b=>b.name.toLocaleLowerCase().includes(filter.value.toLocaleLowerCase())&&(!only.checked||b.members<2||b.duplicate));
+ if(!found.length)list.append(el('p','cc-muted','Aucune collection correspondante.'));
+ managePage(list,found,b=>{const row=el('div','cc-line'),d=el('div','cc-grow');d.append(el('strong',null,b.name),el('div','cc-muted',b.members+' média(s) · '+(b.known?'Identifiant ou gestion détectée':'Personnalisée / non associée')+(b.locked?' · Verrouillée':'')+(b.protect?' · Protection manuelle':'')));
+ if(b.members<2||b.duplicate)d.append(el('div','cc-bad',[b.members===0?'Vide':b.members===1?'Un seul média':'',b.duplicate?'Doublon possible':''].filter(Boolean).join(' · ')));
+ link(d,'Ouvrir dans Jellyfin','#/details?id='+encodeURIComponent(b.id));row.append(d,button(b.protect?'Retirer la protection manuelle':'Protéger',async()=>{if(!confirm('Modifier la protection manuelle de « '+b.name+' » ? Les autres protections restent actives.'))return;await api('Manage/Protection','POST',{id:b.id,protect:!b.protect});render();}));return row;});}
+ filter.oninput=draw;only.onchange=draw;draw();
+}
+function historyView(target){
+ const statuses={applied:'Appliquée',undone:'Annulée',pending:'En attente', 'failed-review':'Échec à vérifier','undo-pending':'Annulation en cours','undo-failed-review':'Échec de l’annulation à vérifier'};
+ target.append(el('h3',null,'Historique'));
+ for(const h of managementData.history){const row=el('div','cc-line'),d=el('div','cc-grow');d.append(el('strong',null,h.name),el('div','cc-muted',formatDate(h.date)+' · '+(statuses[h.status]||h.status)+' · '+h.before.length+' → '+h.after.length+' médias'));row.append(d);if(h.status==='applied')row.append(button('Annuler',async()=>{if(!confirm('Annuler cette modification ? Seule la collection est modifiée, jamais les fichiers des médias.'))return;await api('Manage/Undo','POST',{token:h.id,confirm:true});msg('Modification annulée.');render();}));target.append(row);}
+ if(!managementData.history.length)target.append(el('p','cc-muted','Aucune modification enregistrée.'));
+ target.append(el('h3',null,'Exclusions'));for(const key of managementData.excluded){const r=el('div','cc-line');r.append(el('div','cc-grow',key),button('Réintégrer',async()=>{await api('Manage/Exclude','POST',{key,exclude:false});render();}));target.append(r);}
+}
+function themeView(target){
+ const form=el('div','cc-panel');const name=el('input'),terms=el('input'),exclude=el('input'),field=el('select'),mode=el('select'),remote=el('input');remote.type='checkbox';
+ name.placeholder='Nom de la collection';terms.placeholder='Noël; Christmas';exclude.placeholder='Termes à exclure (séparés par ;)';
+ for(const [v,t] of [['all','Tous les champs'],['person','Personnes (acteurs, réalisateurs, etc.)'],['tag','Tags'],['genre','Genres'],['studio','Studios'],['text','Titre et synopsis']]){const o=el('option',null,t);o.value=v;field.append(o);}
+ for(const [v,t] of [['any','Au moins un critère (OU)'],['all','Tous les critères (ET)']]){const o=el('option',null,t);o.value=v;mode.append(o);}
+ let themeKey=null;const set=(q,key=null)=>{themeKey=key;name.value=q.name;terms.value=q.terms;field.value=q.field||'all';mode.value=q.matchAll?'all':'any';exclude.value=q.exclude||'';remote.checked=!!q.remote;};
+ const presets=el('div','cc-actions');for(const q of [{name:'Noël',terms:'Noël; Christmas; père Noël',field:'all'},{name:'Tim Burton',terms:'Tim Burton',field:'person'},{name:'Voyage',terms:'voyage; road trip; périple; voyageur',field:'all'},{name:'Voyage dans le temps',terms:'voyage dans le temps; time travel; boucle temporelle',field:'all'}])presets.append(button(q.name,()=>set(q)));
+ const saved=el('select');const first=el('option',null,'Nouveau thème');first.value='';saved.append(first);for(const t of managementData.themes){const o=el('option',null,t.query.name);o.value=t.key;saved.append(o);}saved.onchange=()=>{const t=managementData.themes.find(t=>t.key===saved.value);if(t)set(t.query,t.key);else set({name:'',terms:'',field:'all'});};
+ label(form,'Thèmes enregistrés',saved);form.append(presets);label(form,'Nom',name);label(form,'Critères (séparer par ;)',terms);label(form,'Champ de recherche',field);label(form,'Combinaison',mode);label(form,'Exclusions',exclude);label(form,'Rechercher aussi les contenus absents sur TMDb (films/séries, non exhaustif)',remote);
+ const output=el('div');form.append(button('Rechercher',async()=>{if(!name.value.trim()||!terms.value.trim())throw Error('Renseignez le nom et les critères.');output.replaceChildren(el('p','cc-muted','Recherche en cours…'));try{const q={name:name.value,terms:terms.value,field:field.value,matchAll:mode.value==='all',exclude:exclude.value,remote:remote.checked};themeResult=await api('Manage/Theme'+(themeKey?'?key='+encodeURIComponent(themeKey):''),'POST',q);themeKey=themeResult.key;output.replaceChildren(el('p','cc-muted',themeResult.note),el('h3',null,themeResult.local.length+' médias locaux'));const d=await api('Manage/Proposals?view=proposals&key='+encodeURIComponent(themeKey));managementData=d;const p=d.proposals.find(p=>p.key===themeKey);if(p)output.append(button('Relire la collection',()=>reviewCollection(target,p)));for(const m of themeResult.local.slice(0,200))output.append(el('div','cc-line',m.name+' · '+m.type+' · '+m.score+' % · '+m.reason));if(themeResult.local.length>200)output.append(el('p','cc-muted','Liste limitée à 200 à l’écran. La relecture contient toutes les suggestions.'));if(themeResult.missing.length){output.append(el('h3',null,'Suggestions TMDb non trouvées localement'));for(const e of themeResult.missing){const r=el('div','cc-line');r.append(el('div','cc-grow',e.title+' · '+e.type),links(e));if(e.status==='Sorti')r.append(button('Demander',()=>requestMissing(e)));output.append(r);}}}catch(e){output.replaceChildren(el('p','cc-bad',e.message));throw e;}}));target.append(form,output);
+}
+function reviewCollection(target,p){
+ if(p.action==='protected')throw Error('Collection protégée.');
+ target.replaceChildren(button('Retour aux propositions',()=>render()),el('h2',null,p.name));
+ if(p.note)target.append(el('p','cc-muted',p.note));
+ const panel=el('div','cc-panel'),name=el('input');name.value=p.name;name.disabled=!!p.targetId;label(panel,'Nom de collection',name);
+ const chosen=new Set(p.suggested.map(x=>x.id));const removed=new Set();const before=new Map(p.before.map(x=>[x.id,x]));const all=new Map([...p.before,...p.suggested].map(x=>[x.id,x]));
+ const list=el('div');let query='';const input=el('input');input.placeholder='Filtrer les médias';input.oninput=()=>{query=input.value.toLowerCase();draw();};
+ const count=el('p','cc-muted');const selection=el('div','cc-actions');selection.append(button('Tout sélectionner',()=>{for(const id of all.keys()){chosen.add(id);removed.delete(id);}draw();}),button('Tout désélectionner (ajouts)',()=>{for(const id of all.keys())if(!before.has(id))chosen.delete(id);draw();}));panel.append(input,selection,count,list);
+ function draw(){list.replaceChildren();count.textContent=chosen.size+' sélectionné(s) · '+removed.size+' retrait(s) explicite(s)';for(const m of all.values()){if(!m.name.toLowerCase().includes(query))continue;const r=el('label','cc-line'),c=el('input');c.type='checkbox';const held=before.has(m.id);c.checked=held?!removed.has(m.id):chosen.has(m.id);c.disabled=held&&p.partial&&!p.key.startsWith('theme:');c.onchange=()=>{if(held){if(c.checked)removed.delete(m.id);else removed.add(m.id);}else if(c.checked)chosen.add(m.id);else chosen.delete(m.id);draw();};r.append(c,el('span',null,m.name+' · '+m.type+(held?(!p.partial&&!p.suggested.some(x=>x.id===m.id)?' · Hors référence à vérifier':' · Déjà présent'):' · Ajout')+(m.reason?' · '+m.reason:'')));list.append(r);}}
+ const manual=el('input');manual.placeholder='Rechercher un média local à ajouter';const found=el('div');panel.append(manual,button('Rechercher',async()=>{const items=await api('Manage/Find?search='+encodeURIComponent(manual.value));found.replaceChildren();for(const m of items)found.append(button(m.name+' · '+m.type,()=>{all.set(m.id,m);chosen.add(m.id);draw();}));}),found);draw();
+ panel.append(button('Prévisualiser la modification',async()=>{if(removed.size&&!confirm('Confirmer la proposition de retrait de '+removed.size+' média(s) de la collection ? Aucun fichier ne sera supprimé.'))return;const plan=await api('Manage/Preview','POST',{key:p.key,name:name.value,selected:[...chosen],removed:[...removed],confirmRemoval:removed.size>0});showPlan(target,plan);}));target.append(panel);
+}
+function showPlan(target,p,note){
+ target.replaceChildren(button('Annuler la simulation',()=>render()),el('h2',null,'Validation : '+p.name));const before=new Set(p.before.map(m=>m.id)),after=new Set(p.after.map(m=>m.id));target.append(el('p',null,p.targetId?'Modifier la collection existante':'Créer une nouvelle collection'));
+ if(note)target.append(el('p','cc-muted',note));
+ const adds=p.after.filter(m=>!before.has(m.id)),removals=p.before.filter(m=>!after.has(m.id));
+ for(const [title,items] of [['Ajouts ('+adds.length+')',adds],['Retraits ('+removals.length+')',removals],['Conservés',p.after.filter(m=>before.has(m.id))]]){const block=el('details','cc-panel');block.open=title.startsWith('Ajouts')||title.startsWith('Retraits');block.append(el('summary',null,title));for(const m of items)block.append(el('div',null,m.name));target.append(block);}
+ target.append(button('Appliquer les modifications',async()=>{if(!confirm('Appliquer exactement ces modifications à Jellyfin ?'))return;await api('Manage/Apply','POST',{token:p.token,confirm:true});msg('Collection enregistrée.');render();},'raised button-submit'));
+}
+
+function render(){if(!settings)return;for(const b of tabs.children)b.classList.toggle('active',b.dataset.tab===active);body.replaceChildren();if(active==='dashboard')dashboard();else if((groupTab()||active==='universes')&&detail){const g=groups().find(g=>g.key===detail);if(g)details(g);else{detail=null;render();}}else if(['collections','series','missing','future'].includes(active)){filters(groupTab());renderListOnly();}else if(active==='ignored')ignoredView();else if(active==='review')review();else if(active==='config')config();else if(active==='universes')universes();else if(active==='manage')manage();}
+for(const [id,title] of Object.entries(names)){const b=button(title,()=>{active=id;search='';type='all';sort='completeness';offset=0;detail=null;render();},'');b.dataset.tab=id;tabs.append(b);}
+let loading=false,visible=true;
+async function activate(){
+    if(loading)return;
+    loading=true;if(timer)clearInterval(timer);timer=null;
+    q('#ccAnalyze').disabled=true;q('#ccRetry').hidden=true;
+    try{await refresh();if(visible)timer=setInterval(poll,2200);}
+    catch(e){error(e);q('#ccAnalyze').disabled=true;q('#ccRetry').hidden=false;}
+    finally{loading=false;}
+}
+q('#ccRetry').onclick=activate;
+page.addEventListener('pageshow',()=>{visible=true;activate();});page.addEventListener('pagehide',()=>{visible=false;clearInterval(timer);timer=null;});activate();
+})();
+</script>
+</div>
