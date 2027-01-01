@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "0.2.1.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/AvatarSync/0.2.1.0/AvatarSync-0.2.1-TEST.zip",
+        "checksum": "696ab03108cb087e7074995cf59e2f62",
+        "timestamp": "2027-01-01T20:07:56Z",
+        "changelog": "[DEV] Grille d’avatars GetAvatar lisible : portraits de 72 px, rangées fixes espacées de 10 px, zone de défilement agrandie, aucun chevauchement. Recherche, catégories, synchronisation et identité Dragon conservées. Tests navigateur avec 925 avatars."
+      },
+      {
         "version": "0.2.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/AvatarSync/0.2.0.0/AvatarSync-0.2.0-TEST-branding.zip",

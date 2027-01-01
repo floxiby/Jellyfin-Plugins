@@ -253,5 +253,10 @@
     "path": "packages/CollectionCompleter/0.8.0.0/CollectionCompleter-0.8.0-TEST.zip",
     "size": 380778,
     "sha256": "9b42a412227aeeda6601eb564db95a41f724824eec86ddb68c9eb49b1deda374"
+  },
+  {
+    "path": "packages/AvatarSync/0.2.1.0/AvatarSync-0.2.1-TEST.zip",
+    "size": 739545,
+    "sha256": "ac79acd6e2f8f50ffa53ae8f9d8c8fcb130eb539524385d38a272caf539aa487"
   }
 ]
