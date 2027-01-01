@@ -238,5 +238,10 @@
     "path": "packages/AvatarSync/0.2.0.0/AvatarSync-0.2.0-TEST.zip",
     "size": 39354,
     "sha256": "d4b601f62501b8e326c1172f0e17e9a33bb9f8e7e7bdb167de533fe1668eca63"
+  },
+  {
+    "path": "packages/AvatarSync/0.2.0.0/AvatarSync-0.2.0-TEST-branding.zip",
+    "size": 738445,
+    "sha256": "ff1969c28ee2e8e28fa47ab6c29508a505f9faa5032803ed5785166d09ba283e"
   }
 ]

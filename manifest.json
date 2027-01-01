@@ -10,10 +10,10 @@
       {
         "version": "0.2.0.0",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/AvatarSync/0.2.0.0/AvatarSync-0.2.0-TEST.zip",
-        "checksum": "095d20e9011ebcbdf912048ee469e3fb",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/AvatarSync/0.2.0.0/AvatarSync-0.2.0-TEST-branding.zip",
+        "checksum": "8c2c93567200f8a978c2e002666e09a7",
         "timestamp": "2027-01-01T18:47:12Z",
-        "changelog": "[DEV] Catégories GetAvatar dans Bonfire, recherche instantanée par nom et catégorie, tri alphabétique, menu compact et synchronisation native conservée."
+        "changelog": "[DEV] Catégories GetAvatar dans Bonfire, recherche instantanée par nom et catégorie, tri alphabétique, menu compact et synchronisation native conservée. Identité visuelle Dragon : logo et bannière embarqués (version et DLL inchangées)."
       },
       {
         "version": "0.1.0.0",
@@ -23,7 +23,8 @@
         "timestamp": "2026-12-24T16:39:11Z",
         "changelog": "[DEV historique] 0.1.0 TEST : galerie GetAvatar de référence dans Bonfire, synchronisation des portraits natifs, déduplication et respect des autorisations de profil."
       }
-    ]
+    ],
+    "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/AvatarSync-banner.png"
   },
   {
     "guid": "df88cd65-1550-470f-b0a7-95022c742fc0",
