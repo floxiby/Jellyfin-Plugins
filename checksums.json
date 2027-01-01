@@ -258,5 +258,35 @@
     "path": "packages/AvatarSync/0.2.1.0/AvatarSync-0.2.1-TEST.zip",
     "size": 739545,
     "sha256": "ac79acd6e2f8f50ffa53ae8f9d8c8fcb130eb539524385d38a272caf539aa487"
+  },
+  {
+    "path": "packages/CollectionCompleter/0.8.0.0/CollectionCompleter-0.8.0.0-banner-fix.zip",
+    "size": 380719,
+    "sha256": "ff35932df4290e501b8038fac131cb6877fd1d70cdcc559ab004a18f94c58cdc"
+  },
+  {
+    "path": "packages/CollectionShuffle/1.0.0.0/CollectionShuffle-1.0.0.0-banner-fix.zip",
+    "size": 278148,
+    "sha256": "04f36262b8ceab5090950675292e33805c9145538ee0efeb2ad201f1912ed33a"
+  },
+  {
+    "path": "packages/ServerBranding/1.0.0.0/ServerBranding-1.0.0.0-banner-fix.zip",
+    "size": 2332932,
+    "sha256": "a843856cb1cfb91e7dea196c17bfc1911edbad99921fe7acafc60cc0f0b76091"
+  },
+  {
+    "path": "packages/WatchControl/1.0.0.0/WatchControl-1.0.0.0-banner-fix.zip",
+    "size": 312761,
+    "sha256": "43c02ad861fe02022974cb1b9f920d4ec7f057bad75e129ddc87633971380e53"
+  },
+  {
+    "path": "packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1.0-banner-fix.zip",
+    "size": 343334,
+    "sha256": "1ab6e0416fde169171653a03360e8f033f42afe83a6b17c0fb3c61f3138a0f93"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11.0-banner-fix.zip",
+    "size": 427210,
+    "sha256": "399483df47eaf90f90161ff6c62133b6f1938f938ed2f55065827989f508dd92"
   }
 ]

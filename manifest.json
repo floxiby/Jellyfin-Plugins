@@ -46,8 +46,8 @@
       {
         "version": "0.8.0.0",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.8.0.0/CollectionCompleter-0.8.0-TEST.zip",
-        "checksum": "769a1d7acddfecf5fe4ff62c6ac6e519",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.8.0.0/CollectionCompleter-0.8.0.0-banner-fix.zip",
+        "checksum": "95619f4ac5e79a455d5a0de43f2fffec",
         "timestamp": "2027-01-01T20:07:31.919517Z",
         "changelog": "[DEV] 0.8.0 : interface lisible, origine des propositions, détection locale des sagas, collections de séries et fiches saisons. Sans dépendance externe aux deux anciens plugins."
       },
@@ -121,8 +121,8 @@
       {
         "version": "1.0.0.0",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionShuffle/1.0.0.0/CollectionShuffle-1.0.0-TEST.zip",
-        "checksum": "6eef8b2edc6694242082874807549620",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionShuffle/1.0.0.0/CollectionShuffle-1.0.0.0-banner-fix.zip",
+        "checksum": "08a4d9ca3c9107cb5f80fc5ece7fcad6",
         "timestamp": "2026-12-22T22:18:22Z",
         "changelog": "[RELEASE] 1.0.0 : indicateur de connexion à Home Screen Sections, réenregistrement automatique, stabilisation du cache et des accès concurrents, gestion des erreurs et des annulations, optimisation du code."
       }
@@ -325,8 +325,8 @@
       {
         "version": "1.0.0.0",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/1.0.0.0/ServerBranding-1.0.0.0.zip",
-        "checksum": "cb3fc5228fe44d08030c1858fd068433",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/ServerBranding/1.0.0.0/ServerBranding-1.0.0.0-banner-fix.zip",
+        "checksum": "696bd6d87c631dc1dedc2040c1d9f7f2",
         "timestamp": "2026-12-31T21:53:00Z",
         "changelog": "[RELEASE] 1.0.0 : première version stable, basée sur la 0.5.0 validée. Personnalisation réversible, choix des sources d’images, aperçu persistant et import/export."
       },
@@ -436,8 +436,8 @@
         "version": "1.0.0.0",
         "changelog": "[RELEASE historique] Première version stable : masquage personnel, retraits d’accueil persistants, progression, nettoyage automatique quotidien et API inter-plugins.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/floxiby/WatchControl-Jellyfin/releases/download/v1.0.0/WatchControl-1.0.0.zip",
-        "checksum": "38503301447afe691882366efb7194d2",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchControl/1.0.0.0/WatchControl-1.0.0.0-banner-fix.zip",
+        "checksum": "062c1fefd6ea5cf8d7ae97736c158f52",
         "timestamp": "2026-12-19T15:27:46.358440+00:00"
       }
     ]
@@ -454,8 +454,8 @@
       {
         "version": "1.1.1.0",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1-TEST.zip",
-        "checksum": "f8218dc6f7f58170d20b24635fc13f5b",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchFinder/1.1.1.0/WatchFinder-1.1.1.0-banner-fix.zip",
+        "checksum": "8f6940748c3bb30e96d53aa71dde7da7",
         "timestamp": "2026-12-25T13:36:32Z",
         "changelog": "[DEV] 1.1.1 : interface simplifiée en trois modes, recherche locale des références indépendante de l’index TMDb, récupération des références à la demande et diagnostic de couverture."
       },
@@ -489,8 +489,8 @@
       {
         "version": "0.1.11.0",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11-TEST.zip",
-        "checksum": "001dc4a3c54fb03dd7626daa626a48f3",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11.0-banner-fix.zip",
+        "checksum": "5750d7e350d1b3c1c482fa521d17178e",
         "timestamp": "2026-12-25T00:00:00Z",
         "changelog": "[DEV] Watching Wrapped 0.1.11 : correction des fuseaux horaires et du comptage des épisodes, saisons et séries terminés ; rapprochement des identifiants, diagnostics administrateur et recalcul manuel des bilans."
       },
