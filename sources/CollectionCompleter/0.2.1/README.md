@@ -1,0 +1,60 @@
+# Collection Completer — 0.2.1 TEST
+
+Plugin administrateur, Jellyfin Server 12.4.0, .NET 10, Windows natif. Aucun fichier média ni métadonnée de média n’est modifié. Les collections sont modifiées uniquement après simulation et confirmation manuelle.
+
+## Correctif 0.1.1
+- Utilisation de ApiClient.ajax pour toutes les routes : authentification native Jellyfin.
+- Messages 401/403 explicites, bouton Réessayer et arrêt des requêtes périodiques après refus de session.
+- Aucun changement des droits administrateur ni des données existantes.
+
+## Correctif 0.2.1 DEV
+- Contrat JSON du plugin explicite, indépendant de la configuration de sérialisation Jellyfin.
+- Normalisation des listes et dictionnaires, y compris anciennes configurations nulles et propriétés PascalCase.
+- Aucun effacement de la configuration existante ni des résultats d'analyse.
+- Test de régression du chargement du tableau de bord.
+
+## Version 0.2.0 DEV
+- Gestion des collections : inventaire, correspondances par identifiant TMDb/nom/contenu, sélection par média, simulation avec jeton à durée limitée, vérification des changements concurrents, historique.
+- Collections personnalisées ou verrouillées protégées. Seules les collections gérées par le plugin ou identifiées exactement par TMDb sont modifiables. Retraits interdits si la référence externe est partielle (sauf thèmes, à validation explicite).
+- Historique : restauration des appartenances si l’état courant correspond encore à celui enregistré ; annulation d'une création via suppression de l’entité collection sans suppression de fichiers. Vérifier les opérations interrompues dans Jellyfin. Pas de suppression/fusion destructive de doublons ; les doublons sont signalés et les sources sont conservées.
+- Thèmes locaux : critères séparés par point-virgule, ET/OU, exclusions, recherche dans noms/synopsis/tags/genres/studios/personnes, presets modifiables et recherche manuelle de médias. Critères conservés, résultats recalculés à la demande. TMDb propose des films/séries non trouvés localement, résultats bornés et non exhaustifs ; pas d'IA ni de génération de description. Recherche distante par personnes (films), mots-clés et titre ; recherche de genre/studio locale uniquement.
+- Lien Media Support (contrat v1), confirmation distincte. Aucune tâche planifiée.
+- La création/modification utilise ICollectionManager natif. Aucune modification pendant l'analyse ou la recherche.
+
+## Installation
+1. Arrêter Jellyfin.
+2. Créer le dossier `CollectionCompleter_0.2.1.0` dans le dossier `plugins` du serveur (installation service : `%ProgramData%\Jellyfin\Server\plugins` ; installation directe : `%LocalAppData%\jellyfin\plugins`).
+3. Décompresser le ZIP TEST dans ce dossier : DLL et meta.json.
+4. Redémarrer Jellyfin. Ouvrir le tableau de bord administrateur > Collection Completer (ou Plugins > Collection Completer). Actualiser le navigateur si nécessaire.
+5. Configuration : enregistrer le **jeton de lecture API TMDb (Bearer)** depuis https://www.themoviedb.org/settings/api. Ce n'est pas la simple clé API v3. Tester la connexion. AniList ne nécessite pas de clé.
+6. Cliquer sur Analyser. La première analyse peut durer longtemps selon le nombre de films et de saisons. Aucune tâche planifiée.
+
+## Fonctionnement
+- Les sagas TMDb sont détectées à partir de deux films identifiés distincts possédés. Les séries présentes sont recensées indépendamment.
+- Les univers ne sont activés dans les résultats que si deux œuvres audiovisuelles de référence sont possédées. Les 14 préréglages sont des **listes de départ éditables et non exhaustives**, à vérifier avant de considérer le score comme représentatif. Les nouvelles œuvres non répertoriées ne sont pas automatiquement inventées.
+- Les associations de collections Jellyfin sont facultatives et en lecture seule. Dans Univers, copier les UUID des collections ou livres à ajouter. Les livres figurent dans les détails mixtes, jamais dans les statistiques.
+- La complétude est calculée sur les références sorties et identifiées ; les dates futures, annulées, inconnues ou annoncées sont exclues. Les spéciaux sont séparés et optionnellement comptés. Un contenu présent dans plusieurs groupes est dédupliqué dans le score par contenu.
+- Pour les films : salle France, puis salle pays de production/origine selon données TMDb, puis date numérique disponible. La date de plateforme n'est pas garantie par TMDb. Aucun accès à une plateforme réelle. Pour les séries, date déclarée par TMDb.
+- Les dates inconnues restent « À vérifier ». Une date de diffusion n'est pas une garantie de disponibilité physique ou streaming. Les épisodes à venir sans statut fiable ne sont pas supposés annoncés.
+- Pour les ordres alternatifs, correspondance par ID épisode TMDb uniquement lorsque disponible ; sinon état « À vérifier ». Cette version n'exploite pas l'ordre DVD/TVDB ni la numérotation absolue par un fournisseur externe.
+- AniList : relations directes, uniquement avec identifiants locaux AniList/MAL explicites et au moins deux œuvres correspondantes. Les groupes AniList sont informatifs, hors score global afin d'éviter les doublons TMDb/AniList. Pas de scraping. Pas d'API IMDb, TVDB, AniDB dans 0.1.0.
+- Exclusions par élément ou groupe ; ignorer un groupe ne supprime pas automatiquement les éléments lorsqu'ils appartiennent à un autre groupe non ignoré. Ignorer une série par son identifiant retire aussi ses épisodes des univers. Réintégration disponible.
+- Les résultats et la configuration sont conservés dans le répertoire de données serveur `collection-completer`. Le jeton est conservé côté serveur dans settings.json, à protéger par les permissions du système ; il n'est pas renvoyé par les endpoints GET ni exporté.
+- L'analyse complète rafraîchit les données ; mémoire de réponses partagée le temps de l'analyse pour dédupliquer les requêtes. Arrêt et reprise (réutilisation des réponses déjà obtenues dans le même processus serveur). En cas de redémarrage, repartir d'une analyse complète ; dernier résultat valide conservé.
+- Toutes les routes de données sont protégées par la politique Jellyfin RequiresElevation. La page statique ne contient aucune donnée serveur.
+
+## Compilation
+```powershell
+dotnet build -c Release
+```
+Le projet cible les packages Jellyfin.Controller/Jellyfin.Model 12.4.0. Le script JS est le fichier source ; il est également intégré dans index.html pour chargement par la page native. Après une modification de index.js, recopier son contenu dans le bloc script d'index.html avant compilation.
+
+## Tests
+```
+node tests/metrics.test.js
+node tests/auth.test.js
+```
+Compilation et tests synthétiques du calcul effectués. Pas de test d'intégration sur une instance Jellyfin réelle, ni de requête avec un jeton TMDb réel. Vérifier le chargement de la page, les permissions admin, les résultats sur quelques sagas et séries connues, puis comparer les résultats à la bibliothèque.
+
+Sources : https://developer.themoviedb.org/ et https://docs.anilist.co/.
+Ce produit utilise l'API TMDb mais n'est ni approuvé ni certifié par TMDb.

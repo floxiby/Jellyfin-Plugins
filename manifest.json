@@ -27,6 +27,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/CollectionCompleter-banner.png",
     "versions": [
       {
+        "version": "0.2.1.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.2.1.0/CollectionCompleter-0.2.1-TEST.zip",
+        "checksum": "205f5967251ef9b377f72a3482db1f96",
+        "timestamp": "2027-01-01T13:22:12.328615Z",
+        "changelog": "[DEV] 0.2.1 : correction du chargement des paramètres, sérialisation JSON explicite et listes nulles ou absentes normalisées. Tests de régression."
+      },
+      {
         "version": "0.2.0.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.2.0.0/CollectionCompleter-0.2.0-TEST.zip",
