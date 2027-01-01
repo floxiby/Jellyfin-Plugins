@@ -33,7 +33,7 @@ public sealed partial class CollectionManagement
         foreach(var b in inventory)
         {
             ct.ThrowIfCancellationRequested();var p=persons.GetValueOrDefault(b.Id,("","","",Array.Empty<string>()));
-            result.Add(new(b,Normalize(string.Join(' ',new[]{b.Name,b.OriginalTitle??"",b.Overview??""})),Normalize(string.Join(' ',b.Tags??[])),Normalize(string.Join(' ',b.Genres??[])),Normalize(string.Join(' ',b.Studios??[])),p.all,p.directors,p.actors,p.directorNames));
+            result.Add(new(b,Normalize(string.Join(' ',new[]{b.Name,b.OriginalTitle??"",b.Overview??""})),Normalize(string.Join(' ',b.Tags??[])),Normalize(string.Join(' ',b.Genres??[])),Normalize(string.Join(' ',b.Studios??[])),p.Item1,p.Item2,p.Item3,p.Item4));
         }
         return result.ToArray();
     }
