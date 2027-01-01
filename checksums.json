@@ -183,5 +183,15 @@
     "path": "packages/CollectionCompleter/0.2.1.0/CollectionCompleter-0.2.1-TEST.zip",
     "size": 320900,
     "sha256": "970d7fa24c6c9deed38307898241b2a82c4fb991d107300d5e34281a09e1a672"
+  },
+  {
+    "path": "packages/CollectionCompleter/0.3.0.0/CollectionCompleter-0.3.0-TEST-source.zip",
+    "size": 292284,
+    "sha256": "632c0b90eb9a1e419be53c42922ebc96146cc5b764e3951b765afdab7ce9cbdf"
+  },
+  {
+    "path": "packages/CollectionCompleter/0.3.0.0/CollectionCompleter-0.3.0-TEST.zip",
+    "size": 328240,
+    "sha256": "3496e1b804fbe73dd2d9eb5bc4593a1c39d2a25489970709fe9a9e1e5ae38920"
   }
 ]

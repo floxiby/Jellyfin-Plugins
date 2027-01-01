@@ -27,6 +27,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/CollectionCompleter-banner.png",
     "versions": [
       {
+        "version": "0.3.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.3.0.0/CollectionCompleter-0.3.0-TEST.zip",
+        "checksum": "1345b8dcbae4d5987fbe0bfbd5c8cc8e",
+        "timestamp": "2027-01-01T14:45:19.753701Z",
+        "changelog": "[DEV] 0.3.0 : onglets distincts, filtres et dates, gestion optimisée, anomalies, protection, validation groupée et regroupement non destructif."
+      },
+      {
         "version": "0.2.1.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/CollectionCompleter/0.2.1.0/CollectionCompleter-0.2.1-TEST.zip",
