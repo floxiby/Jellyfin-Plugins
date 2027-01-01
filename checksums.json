@@ -323,5 +323,15 @@
     "path": "packages/CollectionCompleter/0.8.1.0/CollectionCompleter-0.8.1-TEST.zip",
     "size": 382411,
     "sha256": "7c1c43d360d954ec9d974930d473a14d3a65a348ba527d33b12ce8011c1ae3bd"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.12.0/WatchingWrapped-0.1.12-TEST.zip",
+    "size": 428498,
+    "sha256": "33540b28e1ef84373c3e2c34663d2db8f827b3f303997ba89d8d5e00ba445dc1"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.12.0/WatchingWrapped-0.1.12-TEST-source.zip",
+    "size": 395639,
+    "sha256": "2bc9c35b8c3fa69fc2b48fcba8b80f433243d1a877c0153a58acd5ccb77087f2"
   }
 ]

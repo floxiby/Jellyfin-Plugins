@@ -495,6 +495,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/WatchingWrapped-banner.png",
     "versions": [
       {
+        "version": "0.1.12.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.12.0/WatchingWrapped-0.1.12-TEST.zip",
+        "checksum": "f9b83d20d99d437e07f4139564843d51",
+        "timestamp": "2027-01-02T00:00:00Z",
+        "changelog": "[DEV] Watching Wrapped 0.1.12 : génération et actualisation du bilan annuel provisoire dès le 1er janvier, réservées aux administrateurs ; publication officielle le 12 décembre et calendrier semestriel inchangé."
+      },
+      {
         "version": "0.1.11.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.11.0/WatchingWrapped-0.1.11.0-branding-fix.zip",
