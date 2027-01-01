@@ -243,5 +243,15 @@
     "path": "packages/AvatarSync/0.2.0.0/AvatarSync-0.2.0-TEST-branding.zip",
     "size": 738445,
     "sha256": "ff1969c28ee2e8e28fa47ab6c29508a505f9faa5032803ed5785166d09ba283e"
+  },
+  {
+    "path": "packages/CollectionCompleter/0.8.0.0/CollectionCompleter-0.8.0-TEST-source.zip",
+    "size": 327098,
+    "sha256": "e2057bb3e958edff10bd44df6a2f1ceea08067e0951e193483f2afbeeae4810c"
+  },
+  {
+    "path": "packages/CollectionCompleter/0.8.0.0/CollectionCompleter-0.8.0-TEST.zip",
+    "size": 380778,
+    "sha256": "9b42a412227aeeda6601eb564db95a41f724824eec86ddb68c9eb49b1deda374"
   }
 ]
