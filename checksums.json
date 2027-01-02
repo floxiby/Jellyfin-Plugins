@@ -338,5 +338,15 @@
     "path": "packages/WatchingWrapped/0.1.12.0/WatchingWrapped-0.1.12-TEST.zip",
     "size": 428498,
     "sha256": "33540b28e1ef84373c3e2c34663d2db8f827b3f303997ba89d8d5e00ba445dc1"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.13.0/WatchingWrapped-0.1.13-TEST-source.zip",
+    "size": 397528,
+    "sha256": "29ed87aec6537cbfe7667dc2484d7ea2e093186405c0563882a8272c483c93ee"
+  },
+  {
+    "path": "packages/WatchingWrapped/0.1.13.0/WatchingWrapped-0.1.13-TEST.zip",
+    "size": 429614,
+    "sha256": "ca3b130d1e1c0df843359682a801bf59b7083f8892b4608cc9da0459ef1bab53"
   }
 ]

@@ -503,6 +503,14 @@
     "imageUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/images/banners/WatchingWrapped-banner.png",
     "versions": [
       {
+        "version": "0.1.13.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.13.0/WatchingWrapped-0.1.13-TEST.zip",
+        "checksum": "d970a4c260ee9de041c981b7098dba66",
+        "timestamp": "2027-01-02T00:22:06.701Z",
+        "changelog": "[DEV] Watching Wrapped 0.1.13 : application du seuil minimal aux préférences, favoris, habitudes et records ; les essais courts ne polluent plus les statistiques, temps réel conservé."
+      },
+      {
         "version": "0.1.12.0",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/packages/WatchingWrapped/0.1.12.0/WatchingWrapped-0.1.12-TEST.zip",
