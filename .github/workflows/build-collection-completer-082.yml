@@ -1,0 +1,97 @@
+name: Collection Completer 0.8.2 DEV
+on:
+  push:
+    branches:
+      - build/collection-completer-0.8.2
+permissions:
+  contents: write
+concurrency:
+  group: collection-completer-0.8.2
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compiler et vérifier
+        working-directory: sources/CollectionCompleter/0.8.2
+        run: |
+          set -euo pipefail
+          dotnet build CollectionCompleter.csproj -c Release
+          node --check Web/index.js
+          node tests/auth.test.js
+          node tests/metrics.test.js
+          node tests/management.test.js
+          node tests/config.test.js
+          node tests/v030.test.js
+          node tests/v040.test.js
+          node tests/v050.test.js
+          node --check Web/native.js
+          node tests/v060.test.js
+          node tests/v070.test.js
+          node tests/v080.test.js
+          node tests/v081.test.js
+          node tests/v082.test.js
+          mkdir -p ../../../artifacts
+          zip -j ../../../artifacts/CollectionCompleter-0.8.2-TEST.zip bin/Release/net10.0/Jellyfin.Plugin.CollectionCompleter.dll meta.json image.png README.md
+          zip -r ../../../artifacts/CollectionCompleter-0.8.2-TEST-source.zip *.cs *.csproj Web tests meta.json image.png README.md
+          unzip -t ../../../artifacts/CollectionCompleter-0.8.2-TEST.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CollectionCompleter-0.8.2-DEV
+          path: artifacts/*.zip
+      - name: Publier après compilation et tests réussis
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git worktree add --detach /tmp/cc-publish origin/main
+          src="$PWD/sources/CollectionCompleter/0.8.2"
+          publish=/tmp/cc-publish
+          dest="$publish/packages/CollectionCompleter/0.8.2.0"
+          test ! -e "$dest/CollectionCompleter-0.8.2-TEST.zip"
+          mkdir -p "$dest" "$publish/sources/CollectionCompleter/0.8.2" "$publish/images/banners"
+          cp artifacts/*.zip "$dest/"
+          cp "$src"/*.cs "$src"/*.csproj "$src"/README.md "$src"/meta.json "$src"/image.png "$publish/sources/CollectionCompleter/0.8.2/"
+          cp -r "$src"/Web "$src"/tests "$publish/sources/CollectionCompleter/0.8.2/"
+          cp "$src/image.png" "$publish/images/banners/CollectionCompleter-banner.png"
+          cd "$publish"
+          python3 - <<'PY'
+          import json,hashlib,datetime,pathlib
+          p=pathlib.Path('manifest.json')
+          data=json.loads(p.read_text())
+          guid='df88cd65-1550-470f-b0a7-95022c742fc0'
+          name='[Dragon] Collection Completer'
+          root='https://raw.githubusercontent.com/floxiby/Jellyfin-Plugins/main/'
+          package='packages/CollectionCompleter/0.8.2.0/CollectionCompleter-0.8.2-TEST.zip'
+          raw=pathlib.Path(package).read_bytes()
+          entry=next((x for x in data if x['guid'].lower()==guid),None)
+          if entry is None:
+              entry={'guid':guid,'name':name,'overview':'Analyse des collections et création thématique.','description':'Inventaire des sagas et séries incomplètes ; simulation et création de collections avec validation manuelle.','owner':'floxiby','category':'General','imageUrl':root+'images/banners/CollectionCompleter-banner.png','versions':[]}
+              data.append(entry)
+          if any(v['version']=='0.8.2.0' for v in entry['versions']): raise SystemExit('Version déjà publiée')
+          entry['versions'].insert(0,{'version':'0.8.2.0','targetAbi':'12.4.0.0','sourceUrl':root+package,'checksum':hashlib.md5(raw).hexdigest(),'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z'),'changelog':'[DEV] 0.8.2 : regroupement des épisodes à venir par série et saison, tris date, nom, type et ordre des épisodes.'})
+          data.sort(key=lambda x:x['name'].lower())
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+          c=pathlib.Path('checksums.json');checks=json.loads(c.read_text())
+          for f in sorted(pathlib.Path(package).parent.glob('*.zip')):
+              if any(x['path']==str(f) for x in checks): raise SystemExit('Archive déjà référencée')
+              b=f.read_bytes();checks.append({'path':str(f),'size':len(b),'sha256':hashlib.sha256(b).hexdigest()})
+          c.write_text(json.dumps(checks,indent=2)+'\n')
+          PY
+          git add manifest.json checksums.json packages/CollectionCompleter/0.8.2.0 sources/CollectionCompleter/0.8.2 images/banners/CollectionCompleter-banner.png
+          git commit -m "Publish [Dragon] Collection Completer 0.8.2.0 DEV"
+          git push origin HEAD:main
+
+
+
