@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../Web/index.js'),'utf8'),ctx={document:{getElementById:()=>({dataset:{},querySelector:()=>({})})},console};
+vm.createContext(ctx);
+vm.runInContext(src.slice(0,src.indexOf('for(const [id,title] of Object.entries(names))'))+'globalThis.t={futureUnits,seasonBuckets,compareEntries,futureMediaType,seasonTitle};})();',ctx);
+const t=ctx.t,plain=v=>JSON.parse(JSON.stringify(v));
+const ep=(id,season,episode,date,title='Épisode')=>({key:'tv:'+id+':s'+season+':e'+episode,parentTitle:'Même titre',type:season===0?'Spécial':'Épisode',title,season,episode,date,status:'À venir'});
+const film=(id,title,date)=>({key:'movie:'+id,type:'Film',title,date,status:'À venir'});
+const entries=[ep(1,2,2,'2027-03-10'),ep(1,1,1,'2027-01-03'),ep(2,1,1,null),ep(1,0,1,'2027-02-01'),film(4,'Alpha','2027-01-02'),film(5,'Zulu','2027-04-04')];
+let u=t.futureUnits(entries,'dateAsc');assert.deepEqual(plain(u.map(x=>x.key)),['movie:4','tv:1','movie:5','tv:2']);
+assert.equal(u[1].items.length,3);assert.equal(u[3].items.length,1); // Identical titles never merge IDs.
+assert.deepEqual(plain(t.seasonBuckets(u[1].items).map(x=>x.season)),[0,1,2]);
+assert.equal(t.seasonTitle(0),'Épisodes spéciaux');assert.equal(t.seasonTitle(2),'Saison 2');
+assert.equal(t.futureMediaType(entries[0]),'Série');assert.equal(t.futureMediaType(entries[4]),'Film');
+assert.deepEqual(plain(t.futureUnits(entries,'dateDesc').map(x=>x.key)),['movie:5','tv:1','movie:4','tv:2']);
+assert.deepEqual(plain(t.futureUnits(entries,'nameAsc').map(x=>x.key)),['movie:4','tv:1','tv:2','movie:5']);
+assert.deepEqual(plain(t.futureUnits(entries,'type').map(x=>x.type)),['Film','Film','Série','Série']);
+assert.deepEqual(plain([ep(1,1,10,null),ep(1,1,2,null)].sort((a,b)=>t.compareEntries(a,b,'episode')).map(x=>x.episode)),[2,10]);
+assert.match(src,/managePage\(rows,\[\.\.\.items\]/);
+assert.match(src,/if\(requestable\(e\)\)d\.append\(requestButton\(e\)\)/);
+console.log('OK : regroupement série/saison, identifiants distincts, ordre numérique, dates absentes en dernier, tri nom/type et demandes conservées.');
